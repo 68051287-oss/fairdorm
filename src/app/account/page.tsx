@@ -5,8 +5,6 @@ import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/Badge";
 import { demoSwitch, requestTenantVerification } from "./actions";
 
-const ROLE_LABEL: Record<string, string> = { student: "User", tenant: "Verified tenant", owner: "Dorm owner", admin: "Admin", university: "University staff" };
-
 const STATUS: Record<string, { kind: "ok" | "amb" | "info" | "neu"; text: string }> = {
   pending: { kind: "info", text: "In review" },
   needs_proof: { kind: "amb", text: "Needs extra proof" },
@@ -34,7 +32,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold">Your account</h1>
-          <p className="text-ink-600">{user ? <>{user.name} · {user.email} · role: <b>{ROLE_LABEL[user.role] ?? user.role}</b></> : "Demo mode: not signed in"}</p>
+          <p className="text-ink-600">{user ? <>{user.name} · {user.email}</> : "Demo mode: not signed in"}</p>
           {user && <div className="mt-2 flex flex-wrap gap-2">{user.studentVerified ? <Badge small>Verified student</Badge> : <Badge small soft kind="amb">Student not verified</Badge>}{user.role === "owner" && <Link href="/owner" className="text-sm font-semibold text-brand-700 underline underline-offset-2">Owner dashboard</Link>}</div>}
         </div>
         {user && (
