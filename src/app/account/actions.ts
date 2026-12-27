@@ -25,3 +25,18 @@ export async function requestTenantVerification(formData: FormData) {
   revalidatePath("/account");
   redirect("/account?sent=1");
 }
+
+// Demo tools for the class presentation: switch your own role. Admin can turn this off.
+export async function demoSwitch(formData: FormData) {
+  if (!hasSupabase) redirect("/account");
+  const role = String(formData.get("role") ?? "");
+  const dorm = String(formData.get("dorm_id") ?? "");
+  const sb = await createClient();
+  const { data } = await sb.auth.getUser();
+  if (!data.user) redirect("/login?next=/account");
+  const { error } = await sb.rpc("demo_switch", { new_role: role, dorm: /^[0-9a-f-]{36}$/i.test(dorm) ? dorm : null });
+  if (error) redirect("/account?demo=error#demo");
+  revalidatePath("/", "layout");
+  const next = role === "owner" ? "/owner" : role === "admin" ? "/admin" : role === "tenant" && dorm ? `/dorms/${dorm}/review` : "/account?demo=ok#demo";
+  redirect(next);
+}

@@ -3,11 +3,11 @@ import { getCurrentUser, demoMode } from "@/lib/data";
 import { Logo } from "./Logo";
 import { Icon } from "./Icon";
 
-const NAV = [
+const NAV: { href: string; label: string; soon?: boolean }[] = [
   { href: "/dorms", label: "Find dorms" },
-  { href: "/roommates", label: "Roommates", soon: true },
+  { href: "/roommates", label: "Roommates" },
   { href: "/account", label: "Write a review" },
-  { href: "/owners", label: "For dorm owners", soon: true },
+  { href: "/owners", label: "For dorm owners" },
 ];
 
 export async function Header() {
@@ -30,6 +30,9 @@ export async function Header() {
               {user.role === "admin" && (
                 <Link href="/admin" className="hidden rounded-full px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 sm:inline-flex">Admin</Link>
               )}
+              {user.role === "owner" && (
+                <Link href="/owner" className="hidden rounded-full px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 sm:inline-flex">My dorms</Link>
+              )}
               <Link href="/account" className="inline-flex items-center gap-2 rounded-full bg-ink-50 py-1.5 pl-1.5 pr-4 text-sm font-semibold" aria-label="Your account">
                 <span className="grid size-8 place-items-center rounded-full bg-brand-100 text-brand-800"><Icon name="user" size={16} /></span>
                 <span className="hidden max-w-32 truncate sm:inline">{user.name}</span>
@@ -48,6 +51,7 @@ export async function Header() {
                 </Link>
               ))}
               {user?.role === "admin" && <Link href="/admin" className="block rounded-xl px-3 py-3 font-semibold text-brand-700 hover:bg-ink-50">Admin</Link>}
+              {user?.role === "owner" && <Link href="/owner" className="block rounded-xl px-3 py-3 font-semibold text-brand-700 hover:bg-ink-50">My dorms</Link>}
             </div>
           </details>
         </div>

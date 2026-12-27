@@ -19,9 +19,11 @@ export async function decideVerification(formData: FormData) {
   const status = String(formData.get("status"));
   if (!["approved", "needs_proof", "rejected"].includes(status)) return;
   const { sb, uid } = await adminClient();
-  const { data: v } = await sb.from("verifications").update({ status, decided_by: uid, decided_at: new Date().toISOString() }).eq("id", id).select("user_id, kind").maybeSingle();
+  const { data: v } = await sb.from("verifications").update({ status, decided_by: uid, decided_at: new Date().toISOString() }).eq("id", id).select("user_id, kind, dorm_id").maybeSingle();
   if (status === "approved" && v?.user_id) {
     await sb.from("profiles").update({ role: v.kind === "owner" ? "owner" : "tenant" }).eq("id", v.user_id).neq("role", "admin");
+    // An approved owner's new dorm goes live
+    if (v.kind === "owner" && v.dorm_id) await sb.from("dorms").update({ status: "published" }).eq("id", v.dorm_id).eq("status", "draft");
   }
   revalidatePath("/admin");
 }
@@ -42,5 +44,20 @@ export async function addTariff(formData: FormData) {
   if (!["MEA", "PEA", "MWA", "PWA"].includes(provider) || !["electricity", "water"].includes(kind) || !(rate > 0 && rate < 100) || !/^\d{4}-\d{2}-\d{2}$/.test(from)) return;
   const { sb } = await adminClient();
   await sb.from("utility_tariffs").insert({ provider, kind, avg_rate_per_unit: rate, effective_from: from, note: note || null });
+  revalidatePath("/admin");
+}
+
+export async function setReviewStatus(formData: FormData) {
+  const id = String(formData.get("id"));
+  const status = String(formData.get("status"));
+  if (!["published", "hidden"].includes(status) || !/^[0-9a-f-]{36}$/i.test(id)) return;
+  const { sb } = await adminClient();
+  await sb.from("reviews").update({ status }).eq("id", id);
+  revalidatePath("/admin");
+}
+
+export async function setDemoTools(formData: FormData) {
+  const { sb } = await adminClient();
+  await sb.from("app_settings").update({ demo_tools: formData.get("on") === "1" }).eq("id", 1);
   revalidatePath("/admin");
 }

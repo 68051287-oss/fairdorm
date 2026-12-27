@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getAdminData, getCurrentUser, demoMode } from "@/lib/data";
+import { getAdminData, getCurrentUser, getDemoTools, demoMode } from "@/lib/data";
+import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/Badge";
-import { addTariff, decideVerification, resolveFlags } from "./actions";
+import { addTariff, decideVerification, resolveFlags, setDemoTools, setReviewStatus } from "./actions";
 
 const CHECK_LABEL: Record<string, string> = { name: "Name", dorm: "Dorm", dates: "Dates", phone: "Phone OTP", documents: "Documents", pin: "Map pin" };
 
@@ -20,6 +21,12 @@ export default async function AdminPage() {
       );
   }
   const { queue, flags, tariffs, counts } = await getAdminData();
+  const demoTools = await getDemoTools();
+  let recent: { id: string; body: string; status: string; created_at: string; dorms: { name: string } | { name: string }[] | null }[] = [];
+  if (!demoMode) {
+    const sb = await createClient();
+    recent = ((await sb.from("reviews").select("id, body, status, created_at, dorms(name)").order("created_at", { ascending: false }).limit(8)).data ?? []) as typeof recent;
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -95,6 +102,35 @@ export default async function AdminPage() {
             <input name="from" type="date" aria-label="Effective from" className="h-11 rounded-xl border border-ink-300 px-3" />
             <input name="note" placeholder="Note (source)" aria-label="Note" className="col-span-2 h-11 rounded-xl border border-ink-300 px-3 sm:col-span-3" />
             <button disabled={demoMode} className="h-11 rounded-full bg-brand-600 font-semibold text-white disabled:opacity-50">Add rate</button>
+          </form>
+        </section>
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+        <section className="rounded-3xl p-6 ring-1 ring-ink-200">
+          <h2 className="text-xl font-bold">Latest reviews</h2>
+          <ul className="mt-3">
+            {recent.length === 0 && <li className="text-sm text-ink-600">No reviews yet.</li>}
+            {recent.map((r) => (
+              <li key={r.id} className="flex flex-col gap-2 border-b border-ink-100 py-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0 text-sm"><b>{Array.isArray(r.dorms) ? r.dorms[0]?.name : r.dorms?.name}</b> {r.status !== "published" && <Badge small soft kind="neu">{r.status}</Badge>}<p className="line-clamp-2 text-ink-700">{r.body}</p></div>
+                <form action={setReviewStatus} className="shrink-0"><input type="hidden" name="id" value={r.id} />
+                  {r.status === "hidden"
+                    ? <button name="status" value="published" className="h-9 rounded-full px-4 text-sm font-semibold ring-1 ring-ink-300">Show again</button>
+                    : <button name="status" value="hidden" className="h-9 rounded-full px-4 text-sm font-semibold text-alert-700 ring-1 ring-alert-700">Hide (breaks rules)</button>}
+                </form>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-xs text-ink-600">Hide only reviews with personal data, threats or spam. Bad ratings stay.</p>
+        </section>
+
+        <section className={`self-start rounded-3xl p-6 ${demoTools ? "border-2 border-dashed border-check-500 bg-check-50" : "ring-1 ring-ink-200"}`}>
+          <h2 className="text-xl font-bold">Demo tools</h2>
+          <p className="mt-2 text-sm text-ink-700">{demoTools ? "On: any signed-in user can switch roles in Your account, and phone codes show on screen." : "Off: roles change only through the verification queue."}</p>
+          <form action={setDemoTools} className="mt-4">
+            <input type="hidden" name="on" value={demoTools ? "0" : "1"} />
+            <button disabled={demoMode} className={`h-11 rounded-full px-6 font-semibold disabled:opacity-50 ${demoTools ? "bg-ink-900 text-white" : "ring-1 ring-ink-300"}`}>{demoTools ? "Turn off" : "Turn on"}</button>
           </form>
         </section>
       </div>

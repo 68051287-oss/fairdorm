@@ -84,15 +84,22 @@ export function latestTariff(tariffs: Tariff[], provider: string, kind: Tariff["
 }
 
 // ---------- signed-in user ----------
-export type CurrentUser = { id: string; email: string | null; name: string; role: string } | null;
+export type CurrentUser = { id: string; email: string | null; name: string; role: string; studentVerified: boolean } | null;
 
 export async function getCurrentUser(): Promise<CurrentUser> {
   if (demoMode) return null;
   const sb = await createClient();
   const { data } = await sb.auth.getUser();
   if (!data.user) return null;
-  const { data: profile } = await sb.from("profiles").select("display_name, role").eq("id", data.user.id).maybeSingle();
-  return { id: data.user.id, email: data.user.email ?? null, name: profile?.display_name ?? data.user.email ?? "You", role: profile?.role ?? "student" };
+  const { data: profile } = await sb.from("profiles").select("*").eq("id", data.user.id).maybeSingle();
+  const role = profile?.role ?? "student";
+  return {
+    id: data.user.id,
+    email: data.user.email ?? null,
+    name: profile?.display_name ?? data.user.email ?? "You",
+    role,
+    studentVerified: Boolean(profile?.student_verified) || role === "tenant" || role === "admin",
+  };
 }
 
 // ---------- admin ----------
@@ -122,4 +129,26 @@ export async function getAdminData(): Promise<{ queue: Verification[]; flags: Re
     tariffs,
     counts: { dorms: d.count ?? 0, reviews: r.count ?? 0, reports: c.count ?? 0 },
   };
+}
+
+// ---------- demo tools ----------
+export async function getDemoTools(): Promise<boolean> {
+  if (demoMode) return false;
+  const sb = await createClient();
+  const { data } = await sb.from("app_settings").select("demo_tools").eq("id", 1).maybeSingle();
+  return Boolean(data?.demo_tools);
+}
+
+// Dorms the signed-in user is an approved tenant of
+export async function getMyTenantDorms(userId: string): Promise<{ id: string; name: string; reviewed: boolean }[]> {
+  if (demoMode) return [];
+  const sb = await createClient();
+  const { data } = await sb.from("verifications").select("dorm_id, dorms(name)").eq("user_id", userId).eq("kind", "tenant").eq("status", "approved");
+  const { data: mine } = await sb.from("reviews").select("dorm_id").eq("user_id", userId);
+  type Row = { dorm_id: string; dorms?: { name: string } | { name: string }[] | null };
+  return ((data ?? []) as Row[]).map((v) => ({
+    id: v.dorm_id,
+    name: (Array.isArray(v.dorms) ? v.dorms[0]?.name : v.dorms?.name) ?? "Dorm",
+    reviewed: Boolean(mine?.some((m) => m.dorm_id === v.dorm_id)),
+  }));
 }

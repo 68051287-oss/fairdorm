@@ -108,7 +108,8 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
             ) : <p className="mt-3 rounded-2xl bg-ink-50 p-4 text-sm text-ink-700">The owner has not sent a lease to check yet.</p>)}
           </section>
 
-          <section className="rounded-3xl p-6 ring-1 ring-ink-200">
+          <section id="reviews" className="rounded-3xl p-6 ring-1 ring-ink-200">
+            {sp.reviewed === "1" && <p className="mb-4 rounded-xl bg-ok-50 p-3 text-sm text-ok-700">Thanks. Your review and monthly cost are posted.</p>}
             <h2 className="text-xl font-bold">Reviews from verified tenants</h2>
             {reviews.length ? (
               <>
@@ -184,8 +185,9 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
           </div>
           <div className="flex flex-col gap-3 rounded-3xl p-6 ring-1 ring-ink-200">
             <b className="text-lg">Lived here?</b>
-            <p className="text-sm text-ink-700">Verify your stay to add your real costs and write an anonymous review.</p>
-            <Link href={`/account?dorm=${d.id}`} className="inline-flex h-11 items-center justify-center rounded-full font-semibold text-brand-700 ring-1 ring-brand-600 hover:bg-brand-50">Verify my stay</Link>
+            <p className="text-sm text-ink-700">Verified tenants can add their real costs and write an anonymous review.</p>
+            <Link href={`/dorms/${d.id}/review`} className="inline-flex h-11 items-center justify-center rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700">Write a review</Link>
+            <Link href={`/account?dorm=${d.id}`} className="text-center text-sm font-semibold text-brand-700 underline underline-offset-2">Not verified yet? Verify my stay</Link>
           </div>
         </aside>
       </div>

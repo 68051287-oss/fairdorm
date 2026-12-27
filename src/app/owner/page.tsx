@@ -1,0 +1,128 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getCurrentUser, demoMode } from "@/lib/data";
+import { createClient } from "@/lib/supabase/server";
+import { Badge, Stars } from "@/components/Badge";
+import { avg, baht, vacancyStatus } from "@/lib/labels";
+import type { Dorm, Review } from "@/lib/types";
+import { confirmVacancy, replyToReview, updatePrices } from "./actions";
+
+type OwnerDorm = Dorm & { status: "draft" | "published" | "hidden" };
+const SAVED: Record<string, string> = { vacancy: "Vacancy confirmed. Students see it as confirmed today.", price: "Prices saved.", reply: "Reply posted." };
+const field = "h-11 rounded-xl border border-ink-300 bg-white px-3 font-normal";
+
+export default async function OwnerDashboard({ searchParams }: PageProps<"/owner">) {
+  const sp = await searchParams;
+  const user = await getCurrentUser();
+  if (!user) {
+    if (!demoMode) redirect("/login?next=/owner");
+    return <div className="mx-auto max-w-xl px-4 py-20 text-center"><h1 className="text-2xl font-bold">Owner dashboard</h1><p className="mt-2 text-ink-600">Demo mode: connect the database to use this page.</p></div>;
+  }
+  const sb = await createClient();
+  const { data } = await sb.from("dorms").select("*").eq("owner_id", user.id).order("created_at");
+  const dorms = (data ?? []) as OwnerDorm[];
+  const ids = dorms.map((d) => d.id);
+  const { data: rv } = ids.length ? await sb.from("public_reviews").select("*").in("dorm_id", ids).order("created_at", { ascending: false }) : { data: [] };
+  const reviews = (rv ?? []) as Review[];
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-bold">Owner dashboard</h1>
+          <p className="text-ink-600">{user.name} · {dorms.length} {dorms.length === 1 ? "dorm" : "dorms"}</p>
+        </div>
+        <Link href="/owners#start" className="inline-flex h-11 items-center rounded-full px-5 font-semibold text-brand-700 ring-1 ring-brand-600 hover:bg-brand-50">Add another dorm</Link>
+      </div>
+
+      {sp.submitted === "1" && <p className="mt-6 rounded-2xl bg-ok-50 p-4 text-sm text-ok-700">Sent. An admin will check your documents, then your dorm goes live.</p>}
+      {typeof sp.saved === "string" && SAVED[sp.saved] && <p className="mt-6 rounded-2xl bg-ok-50 p-4 text-sm text-ok-700">{SAVED[sp.saved]}</p>}
+      {sp.error === "price" && <p className="mt-6 rounded-2xl bg-alert-50 p-4 text-sm text-alert-700">Lowest rent must be at least 500 ฿.</p>}
+
+      {dorms.length === 0 && (
+        <div className="mt-8 rounded-3xl bg-ink-50 p-8 text-center">
+          <h2 className="text-xl font-bold">No dorms yet</h2>
+          <p className="mt-2 text-ink-700">Verify your phone and add your dorm. It takes about 5 minutes.</p>
+          <Link href="/owners#start" className="mt-5 inline-flex h-12 items-center rounded-full bg-brand-600 px-7 font-semibold text-white">Register my dorm</Link>
+        </div>
+      )}
+
+      <div className="mt-8 flex flex-col gap-8">
+        {dorms.map((d) => {
+          const v = vacancyStatus(d);
+          const rs = reviews.filter((r) => r.dorm_id === d.id);
+          const rating = avg(rs);
+          const stale = !v.confirmed;
+          return (
+            <section key={d.id} id={`d-${d.id}`} className="scroll-mt-6 rounded-3xl p-6 ring-1 ring-ink-200">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-2xl font-bold">{d.name}</h2>
+                  <p className="text-sm text-ink-600">{d.address}</p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {d.status === "published" ? <Badge>Live</Badge> : d.status === "draft" ? <Badge kind="info" soft>Waiting for admin check</Badge> : <Badge kind="neu" soft>Hidden</Badge>}
+                  {d.phone_verified ? <Badge soft>Phone verified</Badge> : <Badge kind="amb" soft>Phone not verified</Badge>}
+                  {d.status === "published" && <Link href={`/dorms/${d.id}`} className="inline-flex h-7 items-center rounded-full px-3 text-[13px] font-semibold text-brand-700 ring-1 ring-brand-600">View page</Link>}
+                </div>
+              </div>
+
+              <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                <div className="rounded-2xl bg-ink-50 p-4"><div className="text-xs text-ink-600">Rating</div><div className="flex items-center gap-2 text-2xl font-bold">{rating ?? "—"} {rating && <Stars value={rating} />}</div><div className="text-xs text-ink-600">{rs.length} reviews</div></div>
+                <div className="rounded-2xl bg-ink-50 p-4"><div className="text-xs text-ink-600">Rooms free</div><div className="text-2xl font-bold">{d.rooms_available}</div><div className="text-xs text-ink-600">{v.confirmed ? `confirmed ${v.days === 0 ? "today" : `${v.days} days ago`}` : "not confirmed in 7 days"}</div></div>
+                <div className="rounded-2xl bg-ink-50 p-4"><div className="text-xs text-ink-600">Rent</div><div className="text-2xl font-bold">{baht(d.rent_min)}</div><div className="text-xs text-ink-600">{d.rent_max ? `up to ${baht(d.rent_max)}` : "per month"}</div></div>
+              </div>
+
+              <form action={confirmVacancy} className={`mt-5 flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-end ${stale ? "bg-check-50" : "bg-ok-50"}`}>
+                <input type="hidden" name="dorm_id" value={d.id} />
+                <div className="flex-1 text-sm">
+                  <b>{stale ? "Confirm your vacancy" : "Vacancy is up to date"}</b>
+                  <div className="text-ink-700">{stale ? "Students only see \"available\" when you confirm at least every 7 days." : "Confirm again any time the number changes."}</div>
+                </div>
+                <label className="flex flex-col gap-1 text-sm font-semibold">Rooms free now
+                  <input name="rooms_available" type="number" min={0} defaultValue={d.rooms_available} className={`${field} w-32`} />
+                </label>
+                <button className="h-11 rounded-full bg-brand-600 px-6 font-semibold text-white">Confirm</button>
+              </form>
+
+              <details className="mt-4 rounded-2xl ring-1 ring-ink-200">
+                <summary className="cursor-pointer p-4 font-semibold">Edit prices</summary>
+                <form action={updatePrices} className="grid gap-3 px-4 pb-4 sm:grid-cols-3">
+                  <input type="hidden" name="dorm_id" value={d.id} />
+                  <label className="flex flex-col gap-1 text-sm font-semibold">Lowest rent (฿)<input name="rent_min" type="number" min={500} required defaultValue={d.rent_min} className={field} /></label>
+                  <label className="flex flex-col gap-1 text-sm font-semibold">Highest rent (฿)<input name="rent_max" type="number" min={500} defaultValue={d.rent_max ?? ""} className={field} /></label>
+                  <label className="flex flex-col gap-1 text-sm font-semibold">Other fees (฿)<input name="other_fees" type="number" min={0} defaultValue={d.advertised_other_fees} className={field} /></label>
+                  <label className="flex flex-col gap-1 text-sm font-semibold">Electricity (฿ / unit)<input name="elec_rate" type="number" step="0.01" min={0} defaultValue={d.advertised_elec_rate ?? ""} className={field} /></label>
+                  <label className="flex flex-col gap-1 text-sm font-semibold">Water (฿ / unit)<input name="water_rate" type="number" step="0.01" min={0} defaultValue={d.advertised_water_rate ?? ""} className={field} /></label>
+                  <label className="flex flex-col gap-1 text-sm font-semibold">Your MEA bill (฿ / unit)<input name="utility_cost" type="number" step="0.01" min={0} defaultValue={d.utility_cost_per_unit ?? ""} className={field} /></label>
+                  <p className="text-xs text-ink-600 sm:col-span-3">If you charge more per unit than your own bill, students see &quot;Above utility cost&quot;.</p>
+                  <button className="h-11 rounded-full bg-ink-900 font-semibold text-white sm:w-fit sm:px-8">Save prices</button>
+                </form>
+              </details>
+
+              <div className="mt-6">
+                <h3 className="text-lg font-bold">Reviews</h3>
+                {rs.length === 0 && <p className="mt-2 text-sm text-ink-600">No reviews yet.</p>}
+                <div className="flex flex-col">
+                  {rs.map((r) => (
+                    <article key={r.id} className="flex flex-col gap-2 border-t border-ink-100 py-4 first:border-t-0">
+                      <div className="flex items-center justify-between gap-3 text-sm"><b>Verified tenant · {r.stayed_from}–{r.stayed_to ?? "now"}</b><Stars value={(r.rating_clean + r.rating_safety + r.rating_noise + r.rating_repairs) / 4} /></div>
+                      <p className="text-[15px] text-ink-700">{r.body}</p>
+                      <form action={replyToReview} className="flex flex-col gap-2 sm:flex-row">
+                        <input type="hidden" name="dorm_id" value={d.id} />
+                        <input type="hidden" name="review_id" value={r.id} />
+                        <input name="reply" maxLength={500} defaultValue={r.owner_reply ?? ""} placeholder="Reply as the owner" aria-label="Your reply" className={`${field} flex-1`} />
+                        <button className="h-11 rounded-full px-5 font-semibold text-brand-700 ring-1 ring-brand-600">{r.owner_reply ? "Update reply" : "Reply"}</button>
+                      </form>
+                    </article>
+                  ))}
+                </div>
+                <p className="mt-2 text-xs text-ink-600">You can reply, but you cannot edit or delete reviews. Reviewers stay anonymous to you.</p>
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

@@ -90,7 +90,7 @@ export default async function Home() {
             <h2 className="text-xl font-bold">Own a dorm near campus?</h2>
             <p className="text-ink-200">List it for free. Verify your phone and confirm vacancy every week to stay on top.</p>
           </div>
-          <span className="rounded-full bg-white px-5 py-3 text-sm font-semibold text-ink-900">Owner sign-up opens in the next update</span>
+          <Link href="/owners" className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink-900 hover:bg-brand-50">Register my dorm</Link>
         </div>
       </section>
     </>

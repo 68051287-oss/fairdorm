@@ -23,7 +23,7 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims);
   const path = request.nextUrl.pathname;
-  if (!signedIn && (path.startsWith("/admin") || path.startsWith("/account"))) {
+  if (!signedIn && (path.startsWith("/admin") || path.startsWith("/account") || path === "/owner" || path.startsWith("/owner/"))) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.searchParams.set("next", path);
