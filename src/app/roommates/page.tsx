@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FilterForm } from "@/components/FilterForm";
 import { getCurrentUser, getFaculties, demoMode } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/Badge";
@@ -74,7 +75,7 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
         </div>
       ) : (
         <div className="mt-8 grid items-start gap-8 lg:grid-cols-[300px_1fr]">
-          <form className="flex flex-col gap-5 rounded-3xl p-6 ring-1 ring-ink-200 lg:sticky lg:top-6">
+          <FilterForm action="/roommates" className="flex flex-col gap-5 rounded-3xl p-6 ring-1 ring-ink-200 lg:sticky lg:top-6">
             <b className="text-lg">Filters</b>
             <div className="flex flex-col gap-2 text-sm font-semibold">Show
               <Seg name="show" value={show} options={[["all", "Everyone"], ["female", "Women"], ["male", "Men"]]} />
@@ -83,8 +84,9 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
               <input type="number" name="budget" min={0} step={100} defaultValue={budget || ""} placeholder="e.g. 3500" className={field} />
             </label>
             <button className="h-11 rounded-full bg-ink-900 font-semibold text-white">Apply</button>
+            <Link href="/roommates" className="text-center text-sm text-brand-700 underline underline-offset-2">Clear filters</Link>
             <p className="text-xs text-ink-600">No match scores. You decide who fits by reading their profile.</p>
-          </form>
+          </FilterForm>
 
           <div className="flex flex-col gap-4">
             {sp.posted === "1" && <p className="rounded-2xl bg-ok-50 p-4 text-sm text-ok-700">Your profile is posted.</p>}
@@ -95,7 +97,7 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
                 <button className="h-9 rounded-full bg-white px-4 font-semibold ring-1 ring-ink-300">Found one · close post</button>
               </form>
             ))}
-            <p className="text-sm text-ink-600">{posts.length} {posts.length === 1 ? "student" : "students"} looking</p>
+            <p className="text-sm text-ink-600">{posts.length} {posts.length === 1 ? "student" : "students"} looking{show !== "all" ? ` · ${show === "female" ? "women" : "men"} only` : ""}{budget ? ` · budget up to ${baht(budget)}` : ""}</p>
             {posts.length === 0 && <p className="rounded-2xl bg-ink-50 p-6 text-ink-700">No posts match these filters.</p>}
             <div className="grid gap-4 md:grid-cols-2">
               {posts.map((p) => (

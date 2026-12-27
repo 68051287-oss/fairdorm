@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FilterForm } from "@/components/FilterForm";
 import { getUniversities, searchDorms, type DormFilters } from "@/lib/data";
 import { baht, vacancyStatus } from "@/lib/labels";
 import { Badge, Stars } from "@/components/Badge";
@@ -30,7 +31,7 @@ export default async function DormsPage({ searchParams }: PageProps<"/dorms">) {
       <p className="text-ink-600">{dorms.length} dorms · sample data</p>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[300px_1fr]">
-        <form className="flex h-fit flex-col gap-4 rounded-3xl p-5 ring-1 ring-ink-200">
+        <FilterForm action="/dorms" className="flex h-fit flex-col gap-4 rounded-3xl p-5 ring-1 ring-ink-200">
           <input type="hidden" name="university" value={f.university} />
           <b>Filters</b>
           <label className="flex flex-col gap-1.5 text-sm font-semibold">Budget per month
@@ -52,7 +53,7 @@ export default async function DormsPage({ searchParams }: PageProps<"/dorms">) {
           </label>
           <button className="h-12 rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700">Apply filters</button>
           <Link href={`/dorms?university=${f.university}`} className="text-center text-sm text-brand-700 underline underline-offset-2">Clear all</Link>
-        </form>
+        </FilterForm>
 
         <div className="flex flex-col gap-4">
           {dorms.length === 0 && (
