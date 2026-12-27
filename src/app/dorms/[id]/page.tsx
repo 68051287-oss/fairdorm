@@ -15,10 +15,9 @@ function LabelBadge({ l }: { l: UtilityLabel | null }) {
 export default async function DormPage({ params, searchParams }: PageProps<"/dorms/[id]">) {
   const { id } = await params;
   const sp = await searchParams;
-  const data = await getDorm(id);
+  const [data, tariffs, unis] = await Promise.all([getDorm(id), getTariffs(), getUniversities()]);
   if (!data) notFound();
   const { dorm: d, cost, reviews } = data;
-  const [tariffs, unis] = await Promise.all([getTariffs(), getUniversities()]);
   const uni = unis.find((u) => u.id === d.university_id);
   const provider = uni?.utility_provider ?? "MEA";
   const elecT = latestTariff(tariffs, provider, "electricity");

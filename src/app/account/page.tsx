@@ -16,7 +16,8 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   const sp = await searchParams;
   const user = await getCurrentUser();
   if (!user && !demoMode) redirect("/login?next=/account");
-  const dorms = await searchDorms({ university: "kmitl", sort: "distance" });
+  const dormsP = searchDorms({ university: "kmitl", sort: "distance" });
+  const extrasP = Promise.all([getDemoTools(), user ? getMyTenantDorms(user.id) : Promise.resolve([])]);
   let mine: { id: string; status: string; dorm_name: string; created_at: string }[] = [];
   if (user) {
     const sb = await createClient();
@@ -24,7 +25,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
     mine = (data ?? []).map((v) => ({ id: v.id, status: v.status, created_at: v.created_at, dorm_name: (Array.isArray(v.dorms) ? v.dorms[0]?.name : (v.dorms as { name: string } | null)?.name) ?? "" }));
   }
   const pre = typeof sp.dorm === "string" ? sp.dorm : "";
-  const [demoTools, tenantDorms] = await Promise.all([getDemoTools(), user ? getMyTenantDorms(user.id) : Promise.resolve([])]);
+  const [dorms, [demoTools, tenantDorms]] = await Promise.all([dormsP, extrasP]);
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createClient, hasSupabase } from "./supabase/server";
 import * as demo from "./demo";
 import { avg } from "./labels";
@@ -8,12 +9,12 @@ export const demoMode = !hasSupabase;
 
 export type DormFilters = { university?: string; maxBudget?: number; vacancy?: boolean; atCost?: boolean; roomForTwo?: boolean; phone?: boolean; sort?: "real" | "distance" | "rating" };
 
-export async function getUniversities(): Promise<University[]> {
+export const getUniversities = cache(async (): Promise<University[]> => {
   if (demoMode) return demo.demoUniversities;
   const sb = await createClient();
   const { data } = await sb.from("universities").select("id, name, short_name, utility_provider, active").order("active", { ascending: false }).order("short_name");
   return data ?? [];
-}
+});
 
 export async function getFaculties(university: string): Promise<string[]> {
   if (demoMode) return demo.demoFaculties.filter((f) => f.university_id === university).map((f) => f.name);
@@ -72,12 +73,12 @@ export async function getDorm(id: string) {
   return { dorm: dorm as Dorm, cost: (cost ?? null) as CostSummary | null, reviews: (reviews ?? []) as Review[] };
 }
 
-export async function getTariffs(): Promise<Tariff[]> {
+export const getTariffs = cache(async (): Promise<Tariff[]> => {
   if (demoMode) return demo.demoTariffs;
   const sb = await createClient();
   const { data } = await sb.from("utility_tariffs").select("*").order("effective_from", { ascending: false });
   return (data ?? []) as Tariff[];
-}
+});
 
 export function latestTariff(tariffs: Tariff[], provider: string, kind: Tariff["kind"]) {
   return tariffs.filter((t) => t.provider === provider && t.kind === kind).sort((a, b) => b.effective_from.localeCompare(a.effective_from))[0];
@@ -86,21 +87,25 @@ export function latestTariff(tariffs: Tariff[], provider: string, kind: Tariff["
 // ---------- signed-in user ----------
 export type CurrentUser = { id: string; email: string | null; name: string; role: string; studentVerified: boolean } | null;
 
-export async function getCurrentUser(): Promise<CurrentUser> {
+// Cached per request: the header and the page both ask for the user, but only one lookup happens.
+// getClaims checks the signed login token locally, so it does not wait on a call to the auth server.
+export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
   if (demoMode) return null;
   const sb = await createClient();
-  const { data } = await sb.auth.getUser();
-  if (!data.user) return null;
-  const { data: profile } = await sb.from("profiles").select("*").eq("id", data.user.id).maybeSingle();
+  const { data } = await sb.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub) return null;
+  const { data: profile } = await sb.from("profiles").select("*").eq("id", claims.sub).maybeSingle();
   const role = profile?.role ?? "student";
+  const email = typeof claims.email === "string" ? claims.email : null;
   return {
-    id: data.user.id,
-    email: data.user.email ?? null,
-    name: profile?.display_name ?? data.user.email ?? "You",
+    id: claims.sub,
+    email,
+    name: profile?.display_name ?? email ?? "You",
     role,
     studentVerified: Boolean(profile?.student_verified) || role === "tenant" || role === "admin",
   };
-}
+});
 
 // ---------- admin ----------
 async function withDormNames(sb: Awaited<ReturnType<typeof createClient>>, flags: { dorm_id: string; reports_30d: number }[]): Promise<ReachFlag[]> {
@@ -132,12 +137,12 @@ export async function getAdminData(): Promise<{ queue: Verification[]; flags: Re
 }
 
 // ---------- demo tools ----------
-export async function getDemoTools(): Promise<boolean> {
+export const getDemoTools = cache(async (): Promise<boolean> => {
   if (demoMode) return false;
   const sb = await createClient();
   const { data } = await sb.from("app_settings").select("demo_tools").eq("id", 1).maybeSingle();
   return Boolean(data?.demo_tools);
-}
+});
 
 // Dorms the signed-in user is an approved tenant of
 export async function getMyTenantDorms(userId: string): Promise<{ id: string; name: string; reviewed: boolean }[]> {

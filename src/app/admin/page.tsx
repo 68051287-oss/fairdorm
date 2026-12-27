@@ -20,13 +20,11 @@ export default async function AdminPage() {
         </div>
       );
   }
-  const { queue, flags, tariffs, counts } = await getAdminData();
-  const demoTools = await getDemoTools();
-  let recent: { id: string; body: string; status: string; created_at: string; dorms: { name: string } | { name: string }[] | null }[] = [];
-  if (!demoMode) {
-    const sb = await createClient();
-    recent = ((await sb.from("reviews").select("id, body, status, created_at, dorms(name)").order("created_at", { ascending: false }).limit(8)).data ?? []) as typeof recent;
-  }
+  type Recent = { id: string; body: string; status: string; created_at: string; dorms: { name: string } | { name: string }[] | null };
+  const recentP = demoMode
+    ? Promise.resolve([] as Recent[])
+    : createClient().then(async (sb) => ((await sb.from("reviews").select("id, body, status, created_at, dorms(name)").order("created_at", { ascending: false }).limit(8)).data ?? []) as Recent[]);
+  const [{ queue, flags, tariffs, counts }, demoTools, recent] = await Promise.all([getAdminData(), getDemoTools(), recentP]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">

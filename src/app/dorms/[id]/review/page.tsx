@@ -35,10 +35,9 @@ const field = "h-12 rounded-xl border border-ink-300 bg-white px-3 font-normal";
 export default async function ReviewPage({ params, searchParams }: PageProps<"/dorms/[id]/review">) {
   const { id } = await params;
   const sp = await searchParams;
-  const data = await getDorm(id);
+  const [data, user] = await Promise.all([getDorm(id), getCurrentUser()]);
   if (!data) notFound();
   const d = data.dorm;
-  const user = await getCurrentUser();
   if (!user && !demoMode) redirect(`/login?next=/dorms/${id}/review`);
 
   let verified = false;

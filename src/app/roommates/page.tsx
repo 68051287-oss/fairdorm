@@ -53,7 +53,7 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
     const { data: own } = await sb.from("roommate_posts").select("id, display_name").eq("user_id", user.id).eq("status", "active");
     mine = own ?? [];
   }
-  const faculties = await getFaculties("kmitl");
+  const faculties = user?.studentVerified ? await getFaculties("kmitl") : [];
   const err = typeof sp.error === "string" ? ERRORS[sp.error] : null;
 
   return (

@@ -52,3 +52,6 @@ html { color-scheme: light; }
 body { background: #ffffff; color: var(--color-ink-900); font-family: var(--font-sans); }
 input, select, textarea { font-size: 16px; }
 :focus-visible { outline: 3px solid var(--color-brand-200); outline-offset: 2px; }
+
+@keyframes fd-bar { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+@media (prefers-reduced-motion: reduce) { .animate-pulse, [class*="fd-bar"] { animation: none; } }
