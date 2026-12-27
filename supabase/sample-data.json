@@ -1,0 +1,122 @@
+{
+  "universities": [
+    { "id": "kmitl", "name": "King Mongkut's Institute of Technology Ladkrabang", "short_name": "KMITL", "utility_provider": "MEA", "lat": 13.7299, "lng": 100.7782, "active": true },
+    { "id": "ku", "name": "Kasetsart University (Bang Khen)", "short_name": "KU", "utility_provider": "MEA", "lat": 13.8476, "lng": 100.5696, "active": false },
+    { "id": "cmu", "name": "Chiang Mai University", "short_name": "CMU", "utility_provider": "PEA", "lat": 18.8037, "lng": 98.9554, "active": false }
+  ],
+  "faculties": [
+    { "university_id": "kmitl", "name": "School of Engineering" },
+    { "university_id": "kmitl", "name": "School of Science" },
+    { "university_id": "kmitl", "name": "School of Architecture, Art and Design" },
+    { "university_id": "kmitl", "name": "School of Information Technology" },
+    { "university_id": "kmitl", "name": "KMITL Business School" }
+  ],
+  "tariffs": [
+    { "provider": "MEA", "kind": "electricity", "avg_rate_per_unit": 4.13, "effective_from": "2026-09-01", "note": "Residential average 3.86 baht before 7% VAT. Admin should update when MEA changes the rate." },
+    { "provider": "PEA", "kind": "electricity", "avg_rate_per_unit": 4.13, "effective_from": "2026-09-01", "note": "Sample value. Admin should check the PEA rate." },
+    { "provider": "MWA", "kind": "water", "avg_rate_per_unit": 10.00, "effective_from": "2026-01-01", "note": "Sample value. Admin should check the MWA rate." }
+  ],
+  "dorms": [
+    {
+      "id": "0b9f5c1e-2a41-4a7e-9a11-000000000001", "university_id": "kmitl", "name": "Baan Rimklong Residence", "address": "Chalong Krung 1, Lat Krabang",
+      "distance_m": 650, "walk_min": 8, "rent_min": 4200, "rent_max": 4800, "room_for_two": true,
+      "advertised_elec_rate": 4.50, "advertised_water_rate": 18, "advertised_other_fees": 0,
+      "rooms_available": 2, "vacancy_days_ago": 2, "phone_verified": true, "phone": "08x-xxx-1234", "response_rate": 90,
+      "utility_cost_per_unit": 4.50, "utility_bill_month": "2026-11-01",
+      "units_total": 48, "licensed_dormitory": false, "lease_utilities_ok": true, "lease_deposit_ok": true, "lease_return_ok": true, "lease_checked_at": "2026-12-10",
+      "travel": [{ "place": "School of Engineering", "time": "8 min walk" }, { "place": "School of Science", "time": "12 min walk" }, { "place": "Main gate", "time": "6 min walk" }],
+      "costs": [
+        { "rent": 4200, "elec_rate": 4.50, "water_rate": 18, "other_fees": 200, "total": 4900 },
+        { "rent": 4200, "elec_rate": 4.50, "water_rate": 18, "other_fees": 200, "total": 5050 },
+        { "rent": 4500, "elec_rate": 4.50, "water_rate": 18, "other_fees": 200, "total": 5100 },
+        { "rent": 4200, "elec_rate": 4.50, "water_rate": 18, "other_fees": 0, "total": 4700 },
+        { "rent": 4200, "elec_rate": 4.50, "water_rate": 18, "other_fees": 200, "total": 4850 }
+      ],
+      "reviews": [
+        { "stayed_from": 2025, "stayed_to": 2026, "rating_clean": 5, "rating_safety": 4, "rating_noise": 4, "rating_repairs": 3, "body": "Quiet floor and fast Wi-Fi. Repairs took about a week, but the air con was fixed in the end.", "deposit_returned": true, "deposit_days": 5, "owner_reply": "Thank you. We now have a technician on call every weekend." },
+        { "stayed_from": 2024, "stayed_to": 2025, "rating_clean": 4, "rating_safety": 4, "rating_noise": 3, "rating_repairs": 4, "body": "Close to Engineering. The road outside is dark at night, so I took the main road home.", "deposit_returned": true, "deposit_days": 7 },
+        { "stayed_from": 2025, "stayed_to": null, "rating_clean": 4, "rating_safety": 5, "rating_noise": 4, "rating_repairs": 4, "body": "Key card entry and CCTV at the door. Laundry machines are often full on Sunday.", "deposit_returned": null, "deposit_days": null }
+      ]
+    },
+    {
+      "id": "0b9f5c1e-2a41-4a7e-9a11-000000000002", "university_id": "kmitl", "name": "Ladkrabang Green Place", "address": "Soi Ladkrabang 19, Lat Krabang",
+      "distance_m": 1200, "walk_min": 15, "rent_min": 3800, "rent_max": 4200, "room_for_two": false,
+      "advertised_elec_rate": 7.00, "advertised_water_rate": 20, "advertised_other_fees": 300,
+      "rooms_available": 1, "vacancy_days_ago": 5, "phone_verified": true, "phone": "08x-xxx-5678", "response_rate": 75,
+      "utility_cost_per_unit": 4.40, "utility_bill_month": "2026-11-01",
+      "units_total": 60, "licensed_dormitory": false, "lease_utilities_ok": false, "lease_deposit_ok": true, "lease_return_ok": true, "lease_checked_at": "2026-12-08",
+      "travel": [{ "place": "School of Engineering", "time": "15 min walk" }, { "place": "School of Information Technology", "time": "5 min by motorbike" }],
+      "costs": [
+        { "rent": 3800, "elec_rate": 7.00, "water_rate": 20, "other_fees": 300, "total": 4900 },
+        { "rent": 3800, "elec_rate": 7.00, "water_rate": 20, "other_fees": 300, "total": 5200 },
+        { "rent": 4000, "elec_rate": 7.00, "water_rate": 20, "other_fees": 300, "total": 5300 },
+        { "rent": 3800, "elec_rate": 7.00, "water_rate": 20, "other_fees": 300, "total": 5000 }
+      ],
+      "reviews": [
+        { "stayed_from": 2025, "stayed_to": 2026, "rating_clean": 4, "rating_safety": 4, "rating_noise": 4, "rating_repairs": 3, "body": "Big room and a good desk. My electricity bill was higher than I expected in summer.", "deposit_returned": true, "deposit_days": 10 },
+        { "stayed_from": 2024, "stayed_to": 2025, "rating_clean": 3, "rating_safety": 4, "rating_noise": 3, "rating_repairs": 3, "body": "Fine for the price. A motorbike helps because it is a bit far to walk.", "deposit_returned": false, "deposit_days": null }
+      ]
+    },
+    {
+      "id": "0b9f5c1e-2a41-4a7e-9a11-000000000003", "university_id": "kmitl", "name": "Chalong Krung Mansion", "address": "Chalong Krung Rd, Lat Krabang",
+      "distance_m": 900, "walk_min": 11, "rent_min": 3500, "rent_max": 3900, "room_for_two": true,
+      "advertised_elec_rate": 5.00, "advertised_water_rate": 17, "advertised_other_fees": 100,
+      "rooms_available": 3, "vacancy_days_ago": 1, "phone_verified": true, "phone": "08x-xxx-2468", "response_rate": 95,
+      "utility_cost_per_unit": null, "utility_bill_month": null,
+      "units_total": 36, "licensed_dormitory": false, "lease_utilities_ok": null, "lease_deposit_ok": null, "lease_return_ok": null, "lease_checked_at": null,
+      "travel": [{ "place": "School of Engineering", "time": "11 min walk" }, { "place": "School of Architecture, Art and Design", "time": "9 min walk" }],
+      "costs": [
+        { "rent": 3500, "elec_rate": 5.00, "water_rate": 17, "other_fees": 100, "total": 4200 },
+        { "rent": 3500, "elec_rate": 5.00, "water_rate": 17, "other_fees": 100, "total": 4350 },
+        { "rent": 3700, "elec_rate": 5.00, "water_rate": 17, "other_fees": 100, "total": 4500 }
+      ],
+      "reviews": [
+        { "stayed_from": 2025, "stayed_to": null, "rating_clean": 4, "rating_safety": 3, "rating_noise": 3, "rating_repairs": 4, "body": "Cheap and the owner answers fast on LINE. Walls are thin.", "deposit_returned": null, "deposit_days": null }
+      ]
+    },
+    {
+      "id": "0b9f5c1e-2a41-4a7e-9a11-000000000004", "university_id": "kmitl", "name": "KMITL Gate Apartment", "address": "Soi Chalong Krung 3, Lat Krabang",
+      "distance_m": 400, "walk_min": 5, "rent_min": 5200, "rent_max": 6000, "room_for_two": true,
+      "advertised_elec_rate": 4.20, "advertised_water_rate": 15, "advertised_other_fees": 0,
+      "rooms_available": 0, "vacancy_days_ago": 3, "phone_verified": true, "phone": "08x-xxx-1357", "response_rate": 85,
+      "utility_cost_per_unit": 4.20, "utility_bill_month": "2026-10-01",
+      "units_total": 80, "licensed_dormitory": false, "lease_utilities_ok": true, "lease_deposit_ok": true, "lease_return_ok": false, "lease_checked_at": "2026-11-30",
+      "travel": [{ "place": "Main gate", "time": "5 min walk" }, { "place": "School of Engineering", "time": "7 min walk" }],
+      "costs": [
+        { "rent": 5200, "elec_rate": 4.20, "water_rate": 15, "other_fees": 0, "total": 5700 },
+        { "rent": 5500, "elec_rate": 4.20, "water_rate": 15, "other_fees": 0, "total": 6100 }
+      ],
+      "reviews": [
+        { "stayed_from": 2024, "stayed_to": 2026, "rating_clean": 5, "rating_safety": 5, "rating_noise": 4, "rating_repairs": 5, "body": "Closest to the gate. New building and a gym on the roof. Deposit took a long time to come back.", "deposit_returned": true, "deposit_days": 30 }
+      ]
+    },
+    {
+      "id": "0b9f5c1e-2a41-4a7e-9a11-000000000005", "university_id": "kmitl", "name": "Suan Luang Dorm", "address": "Soi Ladkrabang 15, Lat Krabang",
+      "distance_m": 1500, "walk_min": 19, "rent_min": 2900, "rent_max": 3200, "room_for_two": false,
+      "advertised_elec_rate": 8.00, "advertised_water_rate": 25, "advertised_other_fees": 200,
+      "rooms_available": 4, "vacancy_days_ago": 12, "phone_verified": false, "phone": null, "response_rate": null,
+      "utility_cost_per_unit": null, "utility_bill_month": null,
+      "units_total": 24, "licensed_dormitory": false, "lease_utilities_ok": null, "lease_deposit_ok": null, "lease_return_ok": null, "lease_checked_at": null,
+      "travel": [{ "place": "School of Science", "time": "8 min by motorbike" }],
+      "costs": [],
+      "reviews": []
+    },
+    {
+      "id": "0b9f5c1e-2a41-4a7e-9a11-000000000006", "university_id": "kmitl", "name": "The Studio Ladkrabang", "address": "Ladkrabang Rd, Lat Krabang",
+      "distance_m": 1100, "walk_min": 14, "rent_min": 4600, "rent_max": 5200, "room_for_two": true,
+      "advertised_elec_rate": 4.50, "advertised_water_rate": 18, "advertised_other_fees": 300,
+      "rooms_available": 2, "vacancy_days_ago": 4, "phone_verified": true, "phone": "08x-xxx-9753", "response_rate": 80,
+      "utility_cost_per_unit": null, "utility_bill_month": null,
+      "units_total": 120, "licensed_dormitory": true, "lease_utilities_ok": null, "lease_deposit_ok": null, "lease_return_ok": null, "lease_checked_at": null,
+      "travel": [{ "place": "School of Information Technology", "time": "10 min walk" }, { "place": "School of Engineering", "time": "14 min walk" }],
+      "costs": [
+        { "rent": 4600, "elec_rate": 4.50, "water_rate": 18, "other_fees": 300, "total": 5400 },
+        { "rent": 4600, "elec_rate": 4.50, "water_rate": 18, "other_fees": 300, "total": 5600 },
+        { "rent": 4800, "elec_rate": 4.50, "water_rate": 18, "other_fees": 300, "total": 5700 }
+      ],
+      "reviews": [
+        { "stayed_from": 2025, "stayed_to": null, "rating_clean": 5, "rating_safety": 5, "rating_noise": 4, "rating_repairs": 4, "body": "Feels like a hotel, with a front desk at night. A bit pricey for a student.", "deposit_returned": null, "deposit_days": null }
+      ]
+    }
+  ]
+}

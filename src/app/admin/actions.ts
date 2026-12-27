@@ -1,0 +1,46 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { createClient, hasSupabase } from "@/lib/supabase/server";
+
+// Every admin action checks the role here, and the database rules check it again.
+async function adminClient() {
+  if (!hasSupabase) redirect("/admin?demo=1");
+  const sb = await createClient();
+  const { data } = await sb.auth.getUser();
+  if (!data.user) redirect("/login?next=/admin");
+  const { data: p } = await sb.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
+  if (p?.role !== "admin") redirect("/admin");
+  return { sb, uid: data.user.id };
+}
+
+export async function decideVerification(formData: FormData) {
+  const id = String(formData.get("id"));
+  const status = String(formData.get("status"));
+  if (!["approved", "needs_proof", "rejected"].includes(status)) return;
+  const { sb, uid } = await adminClient();
+  const { data: v } = await sb.from("verifications").update({ status, decided_by: uid, decided_at: new Date().toISOString() }).eq("id", id).select("user_id, kind").maybeSingle();
+  if (status === "approved" && v?.user_id) {
+    await sb.from("profiles").update({ role: v.kind === "owner" ? "owner" : "tenant" }).eq("id", v.user_id).neq("role", "admin");
+  }
+  revalidatePath("/admin");
+}
+
+export async function resolveFlags(formData: FormData) {
+  const dormId = String(formData.get("dorm_id"));
+  const { sb } = await adminClient();
+  await sb.from("reach_reports").update({ resolved: true }).eq("dorm_id", dormId).eq("resolved", false);
+  revalidatePath("/admin");
+}
+
+export async function addTariff(formData: FormData) {
+  const provider = String(formData.get("provider"));
+  const kind = String(formData.get("kind"));
+  const rate = Number(formData.get("rate"));
+  const from = String(formData.get("from"));
+  const note = String(formData.get("note") ?? "").slice(0, 200);
+  if (!["MEA", "PEA", "MWA", "PWA"].includes(provider) || !["electricity", "water"].includes(kind) || !(rate > 0 && rate < 100) || !/^\d{4}-\d{2}-\d{2}$/.test(from)) return;
+  const { sb } = await adminClient();
+  await sb.from("utility_tariffs").insert({ provider, kind, avg_rate_per_unit: rate, effective_from: from, note: note || null });
+  revalidatePath("/admin");
+}

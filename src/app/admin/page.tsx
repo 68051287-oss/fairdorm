@@ -1,0 +1,103 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getAdminData, getCurrentUser, demoMode } from "@/lib/data";
+import { Badge } from "@/components/Badge";
+import { addTariff, decideVerification, resolveFlags } from "./actions";
+
+const CHECK_LABEL: Record<string, string> = { name: "Name", dorm: "Dorm", dates: "Dates", phone: "Phone OTP", documents: "Documents", pin: "Map pin" };
+
+export default async function AdminPage() {
+  const user = await getCurrentUser();
+  if (!demoMode) {
+    if (!user) redirect("/login?next=/admin");
+    if (user.role !== "admin")
+      return (
+        <div className="mx-auto max-w-xl px-4 py-20 text-center">
+          <h1 className="text-2xl font-bold">Admins only</h1>
+          <p className="mt-2 text-ink-600">You are signed in as {user.email}, which is not an admin account.</p>
+          <Link href="/" className="mt-6 inline-block font-semibold text-brand-700 underline underline-offset-2">Back to home</Link>
+        </div>
+      );
+  }
+  const { queue, flags, tariffs, counts } = await getAdminData();
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-bold">Admin</h1>
+          <p className="text-ink-600">{demoMode ? "Demo mode preview · buttons are off" : `Signed in as ${user?.email}`}</p>
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          {[["Dorms", counts.dorms], ["Reviews", counts.reviews], ["Tenant bills", counts.reports]].map(([k, v]) => (
+            <div key={k} className="rounded-2xl bg-ink-50 px-5 py-3"><div className="text-xs text-ink-600">{k}</div><div className="text-2xl font-bold">{v}</div></div>
+          ))}
+        </div>
+      </div>
+
+      <section className="mt-8 rounded-3xl p-6 ring-1 ring-ink-200">
+        <h2 className="text-xl font-bold">Verification queue</h2>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[720px] text-left text-sm">
+            <thead><tr className="bg-ink-50 text-xs uppercase tracking-wide text-ink-600"><th className="rounded-l-xl p-3">Type</th><th className="p-3">Dorm</th><th className="p-3">Checks</th><th className="p-3">Note</th><th className="rounded-r-xl p-3">Decide</th></tr></thead>
+            <tbody>
+              {queue.length === 0 && <tr><td colSpan={5} className="p-4 text-ink-600">Nothing waiting.</td></tr>}
+              {queue.map((v) => (
+                <tr key={v.id} className="border-b border-ink-100 align-top">
+                  <td className="p-3 font-semibold">{v.kind === "tenant" ? "Tenant proof" : "Owner documents"}{v.status === "needs_proof" && <div className="mt-1"><Badge small soft kind="amb">Needs extra proof</Badge></div>}</td>
+                  <td className="p-3">{v.dorm_name}</td>
+                  <td className="p-3">{Object.entries(v.checks).map(([k, ok]) => <span key={k} className="mr-2 whitespace-nowrap">{CHECK_LABEL[k] ?? k} {ok === true ? "✓" : ok === false ? "✗" : "?"}</span>)}</td>
+                  <td className="p-3 text-ink-700">{v.note}</td>
+                  <td className="p-3">
+                    <form action={decideVerification} className="flex flex-wrap gap-2">
+                      <input type="hidden" name="id" value={v.id} />
+                      <button name="status" value="approved" disabled={demoMode} className="h-9 rounded-full bg-ok-600 px-4 font-semibold text-white disabled:opacity-50">Approve</button>
+                      <button name="status" value="needs_proof" disabled={demoMode} className="h-9 rounded-full px-4 font-semibold text-check-700 ring-1 ring-check-700 disabled:opacity-50">Ask for proof</button>
+                      <button name="status" value="rejected" disabled={demoMode} className="h-9 rounded-full px-4 font-semibold text-ink-700 ring-1 ring-ink-300 disabled:opacity-50">Reject</button>
+                    </form>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <section className="rounded-3xl p-6 ring-1 ring-ink-200">
+          <h2 className="text-xl font-bold">Can&apos;t-reach reports · last 30 days</h2>
+          <ul className="mt-3">
+            {flags.length === 0 && <li className="text-sm text-ink-600">No open reports.</li>}
+            {flags.map((f) => (
+              <li key={f.dorm_id} className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 py-3">
+                <span><b>{f.dorm_name}</b> <Badge small kind={f.reports_30d >= 3 ? "red" : "amb"} soft icon="flag">{f.reports_30d} reports</Badge></span>
+                <form action={resolveFlags}><input type="hidden" name="dorm_id" value={f.dorm_id} /><button disabled={demoMode} className="h-9 rounded-full px-4 text-sm font-semibold ring-1 ring-ink-300 disabled:opacity-50">Mark resolved</button></form>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-xs text-ink-600">At 3 reports, ask the owner to verify their phone again and lower the dorm in search until they do.</p>
+        </section>
+
+        <section className="rounded-3xl p-6 ring-1 ring-ink-200">
+          <h2 className="text-xl font-bold">Utility tariffs</h2>
+          <table className="mt-3 w-full text-left text-sm">
+            <thead><tr className="text-xs uppercase tracking-wide text-ink-600"><th className="py-2">Provider</th><th>Kind</th><th>Avg / unit</th><th>From</th></tr></thead>
+            <tbody>
+              {tariffs.map((t) => (
+                <tr key={t.id} className="border-t border-ink-100" title={t.note ?? ""}><td className="py-2 font-semibold">{t.provider}</td><td>{t.kind}</td><td>{Number(t.avg_rate_per_unit).toFixed(2)} ฿</td><td>{t.effective_from}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <form action={addTariff} className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <select name="provider" aria-label="Provider" className="h-11 rounded-xl border border-ink-300 bg-white px-2"><option>MEA</option><option>PEA</option><option>MWA</option><option>PWA</option></select>
+            <select name="kind" aria-label="Kind" className="h-11 rounded-xl border border-ink-300 bg-white px-2"><option value="electricity">Electricity</option><option value="water">Water</option></select>
+            <input name="rate" type="number" step="0.01" min="0.01" placeholder="฿ / unit" aria-label="Average baht per unit" className="h-11 rounded-xl border border-ink-300 px-3" />
+            <input name="from" type="date" aria-label="Effective from" className="h-11 rounded-xl border border-ink-300 px-3" />
+            <input name="note" placeholder="Note (source)" aria-label="Note" className="col-span-2 h-11 rounded-xl border border-ink-300 px-3 sm:col-span-3" />
+            <button disabled={demoMode} className="h-11 rounded-full bg-brand-600 font-semibold text-white disabled:opacity-50">Add rate</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  );
+}
