@@ -13,7 +13,7 @@ type Post = {
   sleep: string | null; clean: string | null; about: string | null; is_sample: boolean;
 };
 
-const GENDER = { female: "Woman", male: "Man", other: "Other / prefer not to say" } as const;
+const GENDER = { female: "Woman", male: "Man", other: "Other" } as const;
 const SLEEP: Record<string, string> = { early: "Sleeps early", late: "Night owl", flexible: "Flexible bedtime" };
 const CLEAN: Record<string, string> = { very: "Very tidy", normal: "Normal tidy", relaxed: "Relaxed" };
 const ERRORS: Record<string, string> = { form: "Please fill in name, gender, budget and LINE ID.", denied: "Only verified students can post.", demo: "Demo mode: connect the database first." };
@@ -74,7 +74,7 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
           <Link href="/login?next=/roommates" className="mt-5 inline-flex h-12 items-center rounded-full bg-brand-600 px-8 font-semibold text-white">{demoMode ? "Log in (needs database)" : "Log in"}</Link>
         </div>
       ) : (
-        <div className="mt-8 grid items-start gap-8 lg:grid-cols-[300px_1fr]">
+        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[300px_minmax(0,1fr)]">
           <FilterForm action="/roommates" className="flex flex-col gap-5 rounded-3xl p-6 ring-1 ring-ink-200 lg:sticky lg:top-6">
             <b className="text-lg">Filters</b>
             <div className="flex flex-col gap-2 text-sm font-semibold">Show
@@ -99,33 +99,40 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
             ))}
             <p className="text-sm text-ink-600">{posts.length} {posts.length === 1 ? "student" : "students"} looking{show !== "all" ? ` · ${show === "female" ? "women" : "men"} only` : ""}{budget ? ` · budget up to ${baht(budget)}` : ""}</p>
             {posts.length === 0 && <p className="rounded-2xl bg-ink-50 p-6 text-ink-700">No posts match these filters.</p>}
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
               {posts.map((p) => (
                 <article key={p.id} className="flex flex-col gap-3 rounded-3xl p-5 ring-1 ring-ink-200">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <span className="grid size-12 place-items-center rounded-full bg-brand-100 text-lg font-bold text-brand-800">{p.display_name.slice(0, 1).toUpperCase()}</span>
-                      <div>
-                        <b className="text-lg">{p.display_name}</b>
-                        <div className="text-sm text-ink-600">{p.faculty ?? "KMITL"}{p.year ? ` · Year ${p.year}` : ""}</div>
+                  <div className="flex items-start gap-3">
+                    <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-100 text-lg font-bold text-brand-800">{p.display_name.slice(0, 1).toUpperCase()}</span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <b className="truncate text-lg">{p.display_name}</b>
+                        <b className="shrink-0 whitespace-nowrap">≤ {baht(p.budget_max)}<span className="text-xs font-normal text-ink-600"> / mo</span></b>
+                      </div>
+                      <div className="flex items-baseline justify-between gap-3 text-sm text-ink-600">
+                        <span className="truncate" title={p.faculty ?? "KMITL"}>{p.faculty ?? "KMITL"}</span>
+                        <span className="shrink-0 whitespace-nowrap">{p.year ? `Year ${p.year}` : ""}</span>
                       </div>
                     </div>
-                    <div className="text-right"><div className="font-bold">≤ {baht(p.budget_max)}</div><div className="text-xs text-ink-600">per person / month</div></div>
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    <Badge small>Verified student</Badge>
-                    <Badge small soft kind="neu" icon="user">{GENDER[p.gender]}</Badge>
-                    <Badge small soft kind="info" icon="home">{p.room_with === "same" ? "Same gender only" : "Any gender"}</Badge>
-                    {p.is_sample && <Badge small soft kind="amb">Sample</Badge>}
+                  <div className="flex flex-col gap-2">
+                    <div className="flex gap-2">
+                      <Badge small>Verified student</Badge>
+                      {p.is_sample && <Badge small soft kind="amb">Sample</Badge>}
+                    </div>
+                    <div className="flex gap-2">
+                      <Badge small soft kind="neu" icon="user">{GENDER[p.gender]}</Badge>
+                      <Badge small soft kind="info" icon="home">{p.room_with === "same" ? "Same gender" : "Any gender"}</Badge>
+                    </div>
                   </div>
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-700">
+                  <div className="flex gap-4 truncate text-sm text-ink-700">
                     {p.sleep && <span>{SLEEP[p.sleep]}</span>}
                     {p.clean && <span>{CLEAN[p.clean]}</span>}
-                    {p.move_in && <span>Moves in {new Date(p.move_in).toLocaleDateString("en-GB", { month: "short", year: "numeric" })}</span>}
+                    {p.move_in && <span>From {new Date(p.move_in).toLocaleDateString("en-GB", { month: "short", year: "numeric" })}</span>}
                   </div>
-                  {p.about && <p className="text-[15px] leading-relaxed text-ink-700">{p.about}</p>}
+                  <p className="line-clamp-2 min-h-[3.25em] text-[15px] leading-relaxed text-ink-700" title={p.about ?? ""}>{p.about ?? "No intro yet."}</p>
                   <div className="mt-auto rounded-2xl bg-ink-50 p-3 text-sm">
-                    {user.studentVerified ? (contacts[p.id] ? <span className="flex items-center gap-2"><Icon name="chat" size={16} />LINE: <b>{contacts[p.id]}</b></span> : "No contact given") : <span className="text-ink-600">Verify as a student to see their LINE ID</span>}
+                    {user.studentVerified ? (contacts[p.id] ? <span className="flex items-center gap-2"><Icon name="chat" size={16} />LINE: <b className="truncate">{contacts[p.id]}</b></span> : "No contact given") : <span className="text-ink-600">Verify as a student to see their LINE ID</span>}
                   </div>
                 </article>
               ))}
