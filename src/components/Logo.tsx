@@ -9,8 +9,9 @@ export function Logo({ dark = false }: { dark?: boolean }) {
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" strokeLinejoin="miter"><path d="M4 11l8-7 8 7M6 10v10h12V10M10 15l2 2 3-4" /></svg>
       </span>
       <span className="flex flex-col leading-none">
-        <span className="text-[19px] font-semibold uppercase tracking-[0.14em]">Fair<span className="font-light">Dorm</span></span>
-        <span className={`mt-1 hidden text-[9px] sm:block font-medium uppercase tracking-[0.42em] ${dark ? "text-brand-200" : "text-ink-500"}`}>{t("Real rent · real reviews")}</span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={dark ? "/brand/fairdorm-wordmark-light.png" : "/brand/fairdorm-wordmark-dark.png"} alt="fairdorm" width={780} height={164} className="h-[22px] w-auto sm:h-6" />
+        <span className={`mt-1.5 hidden text-[9px] sm:block font-medium uppercase tracking-[0.42em] ${dark ? "text-brand-200" : "text-ink-500"}`}>{t("Real rent · real reviews")}</span>
       </span>
     </Link>
   );
