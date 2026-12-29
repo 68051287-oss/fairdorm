@@ -32,6 +32,7 @@ export function DormCard({ d }: { d: DormListItem }) {
         </span>
         <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
           {v.confirmed && d.rooms_available > 0 ? <Badge small>Vacancy confirmed {v.days === 0 ? "today" : `${v.days}d ago`}</Badge> : <Badge small kind="neu" soft>Vacancy not confirmed</Badge>}
+          {d.source_note && <Badge small soft kind="amb">Public listing · not verified</Badge>}
           {d.reach >= 3 ? <Badge small soft kind="red" icon="flag">Owner hard to reach</Badge> : d.phone_verified && <Badge small soft>Phone verified</Badge>}
         </div>
       </div>

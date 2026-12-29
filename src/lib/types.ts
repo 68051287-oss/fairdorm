@@ -29,6 +29,8 @@ export type Dorm = {
   travel: Travel[];
   is_sample: boolean;
   photo_url?: string | null;
+  source_note?: string | null;
+  source_url?: string | null;
 };
 
 export type CostSummary = {

@@ -47,7 +47,7 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">{d.name}</h1>
-          <p className="text-ink-600">{d.address} · {d.distance_m} m from campus · <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 underline underline-offset-2">Open map</a> {d.is_sample && <span className="ml-1 rounded-full bg-check-50 px-2 py-0.5 text-xs font-semibold text-check-700">Sample data</span>}</p>
+          <p className="text-ink-600">{d.address} · {d.distance_m} m from campus · <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 underline underline-offset-2">Open map</a> {d.is_sample && <span className="ml-1 rounded-full bg-check-50 px-2 py-0.5 text-xs font-semibold text-check-700">Sample data</span>}{d.source_note && <span className="ml-1 rounded-full bg-check-50 px-2 py-0.5 text-xs font-semibold text-check-700">Public listing</span>}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {d.phone_verified ? <Badge>Phone verified</Badge> : <Badge kind="amb" soft>Phone not verified</Badge>}
@@ -56,6 +56,13 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
         </div>
       </div>
 
+      {d.source_note && (
+        <div className="mt-5 flex flex-col gap-3 rounded-2xl bg-check-50 p-4 text-sm text-check-700 sm:flex-row sm:items-center">
+          <Icon name="info" size={18} className="shrink-0" />
+          <span className="flex-1"><b>From a public listing, not verified.</b> Name, area, rent and distance come from {d.source_url ? <a href={d.source_url} target="_blank" rel="noopener noreferrer" className="underline">{d.source_note}</a> : d.source_note}. The owner hasn&apos;t joined FairDorm yet, so there are no verified costs or reviews.</span>
+          <Link href="/owners" className="shrink-0 font-semibold underline underline-offset-2">Own this dorm? Claim it</Link>
+        </div>
+      )}
       {reach >= 3 && (
         <div className="mt-5 flex gap-3 rounded-2xl bg-alert-50 p-4 text-sm text-alert-700">
           <Icon name="flag" size={18} className="mt-0.5 shrink-0" />
@@ -99,7 +106,7 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
             </div>
             <p className="mt-2 text-[15px] text-ink-700">
               2025 OCPB notification on residential leases.{" "}
-              {applies ? <><b className="text-ink-900">Applies to this dorm:</b> it rents out 3 or more units and is not a licensed dormitory.</> : <><b className="text-ink-900">Does not apply:</b> this is a licensed dormitory, which the notification does not cover.</>}
+              {applies ? <><b className="text-ink-900">Applies to this dorm:</b> it rents out 3 or more units and is not a licensed dormitory.</> : d.units_total == null && !d.licensed_dormitory ? <><b className="text-ink-900">Not known yet:</b> we don&apos;t know how many rooms it has or whether it is a licensed dormitory.</> : <><b className="text-ink-900">Does not apply:</b> {d.licensed_dormitory ? "this is a licensed dormitory, which the notification does not cover." : "it rents out fewer than 3 units."}</>}
             </p>
             {applies && (lease.checked ? (
               <ul className="mt-4 flex flex-col gap-3">

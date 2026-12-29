@@ -28,7 +28,7 @@ export default async function DormsPage({ searchParams }: PageProps<"/dorms">) {
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <p className="text-sm text-ink-600"><Link href="/" className="underline underline-offset-2">Home</Link> / Dorms</p>
       <h1 className="mt-2 text-3xl font-bold">Dorms near {uni?.short_name ?? "campus"}</h1>
-      <p className="text-ink-600">{dorms.length} dorms · sample data</p>
+      <p className="text-ink-600">{dorms.length} dorms · {dorms.some((d) => d.source_note) ? "sample data and public listings" : "sample data"}</p>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[300px_1fr]">
         <FilterForm action="/dorms" className="flex h-fit flex-col gap-4 rounded-3xl p-5 ring-1 ring-ink-200">
