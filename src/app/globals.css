@@ -171,3 +171,7 @@ html[lang="th"] .text-\[15px\] { font-size: 17px; }
 html[lang="th"] .text-\[17px\] { font-size: 18px; }
 html[lang="th"] .fd-btn { font-size: 0.9375rem; font-weight: 600; }
 html[lang="th"] .fd-eyebrow { font-size: 0.875rem; }
+
+/* Headings that pair a bold word with a light one (ROOMS near KMITL) read badly in thin Thai,
+   so on Thai pages the whole heading uses one weight */
+html[lang="th"] :is(h1, h2, h3) :is(.font-light, .font-semibold, b) { font-weight: 600; }
