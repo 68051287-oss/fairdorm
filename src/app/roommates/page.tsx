@@ -10,7 +10,7 @@ import { PageHero } from "@/components/PageHero";
 import { baht } from "@/lib/labels";
 import { ReportButton, ReportNotice } from "@/components/ReportButton";
 import { RUDE_MESSAGE } from "@/lib/moderation";
-import { answerRequest, askToConnect, closeRoommatePost, createRoommatePost } from "./actions";
+import { answerRequest, askToConnect, endChat, closeRoommatePost, createRoommatePost } from "./actions";
 
 type Post = {
   id: string; display_name: string; gender: "female" | "male" | "other"; room_with: "same" | "any";
@@ -19,9 +19,10 @@ type Post = {
   kind?: "looking" | "has_room"; dorm_id?: string | null; room_rent?: number | null; dorm_name?: string | null; mine?: boolean;
 };
 type Conn = {
-  id: string; post_id: string; direction: "in" | "out"; status: "pending" | "accepted" | "declined";
+  id: string; post_id: string; direction: "in" | "out"; status: "pending" | "accepted" | "declined" | "closed";
   other_name: string; other_gender: string | null; other_faculty: string | null; other_year: number | null;
   other_kind: string | null; message: string | null; other_contact: string | null; created_at: string;
+  other_user?: string | null;
 };
 
 const GENDER = { female: "Woman", male: "Man", other: "Other" } as const;
@@ -48,6 +49,24 @@ function Seg({ name, value, options, id }: { name: string; value: string; option
           <span className="flex h-10 items-center justify-center rounded-xl px-2 text-center text-sm font-semibold text-ink-700 peer-checked:bg-white peer-checked:text-brand-800 peer-checked:shadow">{t}</span>
         </label>
       ))}
+    </div>
+  );
+}
+
+function ConnRow({ c }: { c: Conn }) {
+  return (
+    <div className="flex items-center gap-2 rounded-2xl bg-white p-2 pr-3 ring-1 ring-ink-200 focus-within:ring-brand-600 hover:ring-brand-600">
+      <Link href={`/roommates/chat/${c.id}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-2">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ok-50 text-ok-700"><Icon name="chat" size={18} /></span>
+        <span className="min-w-0 flex-1"><b>{c.other_name}</b><span className="block truncate text-sm text-ink-600">Connected{c.other_contact ? ` · LINE: ${c.other_contact}` : ""}</span></span>
+        <span className="shrink-0 text-sm font-semibold text-brand-700">Open chat</span>
+      </Link>
+      <form action={endChat}>
+        <input type="hidden" name="id" value={c.id} />
+        <SubmitButton pendingText="" title={`End chat with ${c.other_name}`} className="grid size-9 place-items-center rounded-full text-ink-500 hover:bg-alert-50 hover:text-alert-700">
+          <Icon name="x" size={16} /><span className="sr-only">End chat with {c.other_name}</span>
+        </SubmitButton>
+      </form>
     </div>
   );
 }
@@ -90,7 +109,15 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
   const err = ERRORS[str(sp.error)] ?? null;
   const outByPost = new Map(conns.filter((c) => c.direction === "out").map((c) => [c.post_id, c]));
   const incoming = conns.filter((c) => c.direction === "in" && c.status === "pending");
-  const connected = conns.filter((c) => c.status === "accepted");
+  // One row per person: two students who asked each other have two requests, but it's one chat
+  const seen = new Set<string>();
+  const connected = conns.filter((c) => {
+    if (c.status !== "accepted") return false;
+    const key = c.other_user ?? c.id;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 
   return (
     <>
@@ -108,11 +135,12 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
         </div>
       ) : (
         <>
-          {(incoming.length > 0 || connected.length > 0 || sp.asked === "1" || sp.declined === "1" || sp.error === "ask" || sp.error === "rude_ask") && (
+          {(incoming.length > 0 || connected.length > 0 || sp.asked === "1" || sp.declined === "1" || sp.ended === "1" || sp.error === "ask" || sp.error === "rude_ask") && (
             <section id="connections" className="mt-8 scroll-mt-6 rounded-3xl bg-brand-50 p-6">
               <h2 className="text-xl font-bold">Your connections</h2>
               {sp.asked === "1" && <p className="mt-2 text-sm text-ok-700">Request sent. You can chat once they accept.</p>}
               {sp.declined === "1" && <p className="mt-2 text-sm text-ink-700">Request declined. They won’t see your details.</p>}
+              {sp.ended === "1" && <p role="status" className="mt-2 text-sm text-ink-700">Chat ended. You no longer see each other’s LINE ID. Either of you can ask to connect again.</p>}
               {(sp.error === "ask" || sp.error === "rude_ask") && <p className="mt-2 text-sm text-alert-700">{err}</p>}
               <div className="mt-4 flex flex-col gap-3">
                 {incoming.map((c) => (
@@ -128,13 +156,16 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
                     </form>
                   </div>
                 ))}
-                {connected.map((c) => (
-                  <Link key={c.id} href={`/roommates/chat/${c.id}`} className="flex items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-ink-200 hover:ring-brand-600">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ok-50 text-ok-700"><Icon name="chat" size={18} /></span>
-                    <span className="min-w-0 flex-1"><b>{c.other_name}</b><span className="block truncate text-sm text-ink-600">Connected{c.other_contact ? ` · LINE: ${c.other_contact}` : ""}</span></span>
-                    <span className="shrink-0 text-sm font-semibold text-brand-700">Open chat</span>
-                  </Link>
-                ))}
+                {connected.slice(0, 3).map((c) => <ConnRow key={c.id} c={c} />)}
+                {connected.length > 3 && (
+                  <details className="group">
+                    <summary className="flex h-11 cursor-pointer list-none items-center justify-center gap-2 rounded-2xl bg-white/60 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-white [&::-webkit-details-marker]:hidden">
+                      <span className="group-open:hidden">Show {connected.length - 3} more {connected.length - 3 === 1 ? "chat" : "chats"}</span>
+                      <span className="hidden group-open:inline">Show fewer</span>
+                    </summary>
+                    <div className="mt-3 flex flex-col gap-3">{connected.slice(3).map((c) => <ConnRow key={c.id} c={c} />)}</div>
+                  </details>
+                )}
               </div>
             </section>
           )}

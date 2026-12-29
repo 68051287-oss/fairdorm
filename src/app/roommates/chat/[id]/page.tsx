@@ -5,7 +5,7 @@ import { getCurrentUser, demoMode } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Icon } from "@/components/Icon";
-import { sendMessage } from "../../actions";
+import { endChat, sendMessage } from "../../actions";
 import { ReportButton, ReportNotice } from "@/components/ReportButton";
 import { RUDE_MESSAGE } from "@/lib/moderation";
 
@@ -46,14 +46,28 @@ export default async function ChatPage({ params, searchParams }: PageProps<"/roo
             <p className="text-sm text-ink-600">{conn.other_faculty ?? "KMITL"}{conn.other_year ? ` · Year ${conn.other_year}` : ""}</p>
           </div>
         </div>
-        {conn.status === "accepted" && conn.other_contact && (
-          <p role="status" className="flex items-center gap-2 rounded-full bg-ok-50 px-4 py-2 text-sm text-ok-700"><Icon name="chat" size={16} />LINE: <b>{conn.other_contact}</b></p>
+        {conn.status === "accepted" && (
+          <div className="flex flex-wrap items-center gap-2">
+            {conn.other_contact && <p className="flex items-center gap-2 rounded-full bg-ok-50 px-4 py-2 text-sm text-ok-700"><Icon name="chat" size={16} />LINE: <b>{conn.other_contact}</b></p>}
+            <details className="group relative">
+              <summary className="flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-ink-600 ring-1 ring-ink-200 hover:text-alert-700 hover:ring-alert-600 [&::-webkit-details-marker]:hidden"><Icon name="x" size={14} />End chat</summary>
+              <form action={endChat} className="fd-report-panel absolute right-0 z-20 mt-2 flex w-72 flex-col gap-3 rounded-2xl bg-white p-4 text-sm shadow-lg ring-1 ring-ink-200">
+                <input type="hidden" name="id" value={id} />
+                <p>End this chat with <b>{conn.other_name}</b>? You both lose the chat and each other’s LINE ID. Either of you can ask to connect again later.</p>
+                <SubmitButton pendingText="Ending…" className="h-10 rounded-full bg-alert-700 font-semibold text-white hover:bg-alert-600">End chat</SubmitButton>
+              </form>
+            </details>
+          </div>
         )}
       </div>
 
       {conn.status !== "accepted" ? (
         <p className="rounded-2xl bg-ink-50 p-6 text-ink-700">
-          {conn.status === "pending" ? `Waiting for ${conn.other_name} to accept. You can chat once both of you accept.` : "This request was declined."}
+          {conn.status === "pending"
+            ? `Waiting for ${conn.other_name} to accept. You can chat once both of you accept.`
+            : conn.status === "closed"
+              ? "This chat was ended. You can ask to connect again from the roommate board."
+              : "This request was declined."}
         </p>
       ) : (
         <>

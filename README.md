@@ -76,7 +76,8 @@ npm run dev
 7. New query อีกอัน > วางทั้งไฟล์ `supabase/update-5.sql` > Run (อัปโหลดได้หลายไฟล์ และลบไฟล์ที่ใส่ผิด)
 8. New query อีกอัน > วางทั้งไฟล์ `supabase/update-6.sql` > Run (รูมเมท: ขอเชื่อมต่อ ตอบรับ แชต และโพสต์ห้องที่จะแชร์)
 9. New query อีกอัน > วางทั้งไฟล์ `supabase/update-7.sql` > Run (ปุ่มรายงานคำหยาบ ภาพโป๊ การคุกคาม และบล็อกคำหยาบตอนโพสต์)
-10. ไปที่ **Project Settings > API** คัดลอก **Project URL** และ **anon / publishable key**
+10. New query อีกอัน > วางทั้งไฟล์ `supabase/update-8.sql` > Run (ปิดแชทรูมเมท และรวมแชทที่ซ้ำ)
+11. ไปที่ **Project Settings > API** คัดลอก **Project URL** และ **anon / publishable key**
 
 > แพ็กเกจฟรีของ Supabase จะหยุดโปรเจกต์ชั่วคราวถ้าไม่มีคนใช้ 7 วัน ถ้าโดนหยุด กด Restore ในหน้า Supabase ได้
 

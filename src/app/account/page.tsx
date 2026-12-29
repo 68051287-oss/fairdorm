@@ -32,7 +32,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
 
   return (
 <>
-    <PageHero narrow title="Your account" right={user ? <form action="/auth/signout" method="post"><SubmitButton pendingText="Logging out…" className="h-11 rounded-full bg-white px-5 font-semibold ring-1 ring-ink-300 hover:bg-ink-50">Log out</SubmitButton></form> : null}>
+    <PageHero narrow title="Your account">
       <p>{user ? <>{user.name} · {user.email}</> : "Demo mode: not signed in"}</p>
       {user && <div className="mt-3 flex flex-wrap items-center gap-2">{user.role === "admin" ? (
         <Badge small kind="info" icon="shield">Admin</Badge>

@@ -105,3 +105,13 @@ export async function sendMessage(formData: FormData) {
   revalidatePath(`/roommates/chat/${req}`);
   redirect(`/roommates/chat/${req}#end`);
 }
+
+// End a chat: closes every request between the two students and hides each other's LINE ID.
+export async function endChat(formData: FormData) {
+  const req = uuid(formData.get("id"));
+  if (!req) redirect("/roommates");
+  const { sb } = await signedIn();
+  await sb.rpc("close_roommate_chat", { req });
+  revalidatePath("/roommates");
+  redirect("/roommates?ended=1#connections");
+}
