@@ -152,3 +152,8 @@ button:active { transform: scale(0.97); }
   /* no sliding, but the toast still goes away by itself */
   .fd-toast { animation: fd-toast-out 0.01ms linear 7s forwards !important; }
 }
+
+/* Thai: no wide letter spacing (it pulls vowels and tone marks apart) and taller lines so marks never clip */
+html[lang="th"] .fd-btn, html[lang="th"] .fd-eyebrow, html[lang="th"] [class*="tracking-"] { letter-spacing: 0.01em; }
+html[lang="th"] h1, html[lang="th"] h2, html[lang="th"] h3 { line-height: 1.35; }
+html[lang="th"] body { line-height: 1.65; }

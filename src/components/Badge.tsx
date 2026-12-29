@@ -1,4 +1,5 @@
 import { Icon } from "./Icon";
+import { t } from "@/lib/i18n";
 
 type Kind = "ok" | "red" | "amb" | "info" | "neu";
 const STYLE: Record<Kind, { icon: string; solid: string; soft: string }> = {
@@ -22,7 +23,7 @@ export function Badge({ kind = "ok", soft = false, small = false, icon, children
 
 export function Stars({ value, size = 14 }: { value: number; size?: number }) {
   return (
-    <span className="inline-flex gap-0.5" role="img" aria-label={`${value} out of 5 stars`}>
+    <span className="inline-flex gap-0.5" role="img" aria-label={t("{0} out of 5 stars", value)}>
       {[0, 1, 2, 3, 4].map((i) => (
         <Icon key={i} name="star" size={size} fill className={i < Math.round(value) ? "text-check-500" : "text-ink-200"} />
       ))}

@@ -1,6 +1,7 @@
 "use client";
 import { useId, useState, type InputHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { isRude } from "@/lib/moderation";
+import { useT } from "@/lib/i18n/client";
 
 const MSG = "Please remove the swear words before posting.";
 
@@ -12,10 +13,11 @@ export function CleanText(
     | ({ as: "input"; enterToSend?: never } & InputHTMLAttributes<HTMLInputElement>)
 ) {
   const [bad, setBad] = useState(false);
+  const t = useT();
   const id = useId();
   const check = (el: HTMLInputElement | HTMLTextAreaElement) => {
     const rude = isRude(el.value);
-    el.setCustomValidity(rude ? MSG : "");
+    el.setCustomValidity(rude ? t(MSG) : "");
     setBad(rude);
   };
   const { as, className, enterToSend, ...rest } = props as { as?: string; className?: string; enterToSend?: boolean } & Record<string, unknown>;
@@ -37,7 +39,7 @@ export function CleanText(
       ) : (
         <textarea {...(common as TextareaHTMLAttributes<HTMLTextAreaElement>)} onInput={(e) => check(e.currentTarget)} onKeyDown={onKeyDown} />
       )}
-      {bad && <span id={id} className="text-xs font-semibold text-alert-700">{MSG}</span>}
+      {bad && <span id={id} className="text-xs font-semibold text-alert-700">{t(MSG)}</span>}
     </>
   );
 }

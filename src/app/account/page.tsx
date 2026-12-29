@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/Badge";
 import { UploadField } from "@/components/UploadField";
 import { demoSwitch, requestTenantVerification } from "./actions";
+import { initLang, t } from "@/lib/i18n";
 
 const STATUS: Record<string, { kind: "ok" | "amb" | "info" | "neu"; text: string }> = {
   pending: { kind: "info", text: "In review" },
@@ -16,6 +17,7 @@ const STATUS: Record<string, { kind: "ok" | "amb" | "info" | "neu"; text: string
 };
 
 export default async function AccountPage({ searchParams }: PageProps<"/account">) {
+  await initLang();
   const sp = await searchParams;
   const user = await getCurrentUser();
   if (!user && !demoMode) redirect("/login?next=/account");
@@ -32,30 +34,30 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
 
   return (
 <>
-    <PageHero narrow title="Your account">
-      <p>{user ? <>{user.name} · {user.email}</> : "Demo mode: not signed in"}</p>
+    <PageHero narrow title={t("Your account")}>
+      <p>{user ? <>{user.name} · {user.email}</> : t("Demo mode: not signed in")}</p>
       {user && <div className="mt-3 flex flex-wrap items-center gap-2">{user.role === "admin" ? (
-        <Badge small kind="info" icon="shield">Admin</Badge>
+        <Badge small kind="info" icon="shield">{t("Admin")}</Badge>
       ) : user.role === "owner" ? (
-        <Badge small kind="info" icon="home">Dorm owner</Badge>
+        <Badge small kind="info" icon="home">{t("Dorm owner")}</Badge>
       ) : user.role === "tenant" ? (
-        <Badge small>Verified tenant</Badge>
+        <Badge small>{t("Verified tenant")}</Badge>
       ) : user.studentVerified ? (
-        <Badge small>Verified student</Badge>
+        <Badge small>{t("Verified student")}</Badge>
       ) : (
-        <Badge small soft kind="amb">Student not verified</Badge>
-      )}{user.role === "owner" && <Link href="/owner" className="text-sm font-semibold text-white underline underline-offset-2">Owner dashboard</Link>}</div>}
+        <Badge small soft kind="amb">{t("Student not verified")}</Badge>
+      )}{user.role === "owner" && <Link href="/owner" className="text-sm font-semibold text-white underline underline-offset-2">{t("Owner dashboard")}</Link>}</div>}
     </PageHero>
     <div className="mx-auto max-w-4xl px-4 pb-10 pt-2 sm:px-6">
 
       {tenantDorms.length > 0 && (
         <section className="mt-8 rounded-3xl bg-ok-50 p-6">
-          <h2 className="text-xl font-bold">Your verified stays</h2>
+          <h2 className="text-xl font-bold">{t("Your verified stays")}</h2>
           <ul className="mt-3 flex flex-col gap-2">
-            {tenantDorms.map((t) => (
-              <li key={t.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4">
-                <b>{t.name}</b>
-                {t.reviewed ? <Badge small soft>Reviewed</Badge> : <Link href={`/dorms/${t.id}/review`} className="fd-btn inline-flex h-10 items-center rounded-[3px] bg-brand-600 px-5 text-sm font-semibold text-white">Write review + real cost</Link>}
+            {tenantDorms.map((tt) => (
+              <li key={tt.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4">
+                <b>{tt.name}</b>
+                {tt.reviewed ? <Badge small soft>{t("Reviewed")}</Badge> : <Link href={`/dorms/${tt.id}/review`} className="fd-btn inline-flex h-10 items-center rounded-[3px] bg-brand-600 px-5 text-sm font-semibold text-white">{t("Write review + real cost")}</Link>}
               </li>
             ))}
           </ul>
@@ -63,68 +65,68 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       )}
 
       <section className="mt-8 rounded-3xl p-6 ring-1 ring-ink-200">
-        <h2 className="text-xl font-bold">Verify your stay</h2>
-        <p className="mt-1 text-[15px] text-ink-700">Verified tenants can add their real monthly costs and write an anonymous review. An admin checks that your name, the dorm and your dates match, then deletes the document.</p>
+        <h2 className="text-xl font-bold">{t("Verify your stay")}</h2>
+        <p className="mt-1 text-[15px] text-ink-700">{t("Verified tenants can add their real monthly costs and write an anonymous review. An admin checks that your name, the dorm and your dates match, then deletes the document.")}</p>
         <form action={requestTenantVerification} className="mt-5 grid gap-4 sm:grid-cols-2">
-          <label className="flex flex-col gap-1.5 text-sm font-semibold sm:col-span-2">Dorm
+          <label className="flex flex-col gap-1.5 text-sm font-semibold sm:col-span-2">{t("Dorm")}
             <select name="dorm_id" defaultValue={pre} required className="h-12 rounded-xl border border-ink-300 bg-white px-3 font-normal">
-              <option value="" disabled>Choose your dorm</option>
+              <option value="" disabled>{t("Choose your dorm")}</option>
               {dorms.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>
           </label>
-          <label className="flex flex-col gap-1.5 text-sm font-semibold">Proof you will send
+          <label className="flex flex-col gap-1.5 text-sm font-semibold">{t("Proof you will send")}
             <select name="proof" defaultValue="Lease" className="h-12 rounded-xl border border-ink-300 bg-white px-3 font-normal">
-              <option>Lease</option><option>Monthly bill from the dorm</option><option>Rent receipt</option>
+              <option>{t("Lease")}</option><option>{t("Monthly bill from the dorm")}</option><option>{t("Rent receipt")}</option>
             </select>
           </label>
-          <label className="flex flex-col gap-1.5 text-sm font-semibold">Moved in
+          <label className="flex flex-col gap-1.5 text-sm font-semibold">{t("Moved in")}
             <input type="month" name="moved_in" className="h-12 rounded-xl border border-ink-300 px-3 font-normal" />
           </label>
-          <div className="sm:col-span-2"><UploadField bucket="proofs" name="proof_path" label="Upload documents" hint="A lease, bill or receipt. Only admins can open them, and we delete them after checking. Cover any ID numbers first." /></div>
-          <SubmitButton pendingText="Sending…" className="fd-btn h-12 rounded-[3px] bg-brand-600 font-semibold text-white hover:bg-brand-700 sm:col-span-2 sm:w-fit sm:px-8">Send for review</SubmitButton>
+          <div className="sm:col-span-2"><UploadField bucket="proofs" name="proof_path" label={t("Upload documents")} hint={t("A lease, bill or receipt. Only admins can open them, and we delete them after checking. Cover any ID numbers first.")} /></div>
+          <SubmitButton pendingText={t("Sending…")} className="fd-btn h-12 rounded-[3px] bg-brand-600 font-semibold text-white hover:bg-brand-700 sm:col-span-2 sm:w-fit sm:px-8">{t("Send for review")}</SubmitButton>
         </form>
-        {sp.sent === "1" && <p role="status" className="mt-4 rounded-xl bg-ok-50 p-3 text-sm text-ok-700">Sent. You&apos;ll see the result below.</p>}
-        {sp.sent === "demo" && <p className="mt-4 rounded-xl bg-check-50 p-3 text-sm text-check-700">Demo mode: requests are saved once the database is connected.</p>}
+        {sp.sent === "1" && <p role="status" className="mt-4 rounded-xl bg-ok-50 p-3 text-sm text-ok-700">{t("Sent. You'll see the result below.")}</p>}
+        {sp.sent === "demo" && <p className="mt-4 rounded-xl bg-check-50 p-3 text-sm text-check-700">{t("Demo mode: requests are saved once the database is connected.")}</p>}
       </section>
 
       <section className="mt-6 rounded-3xl p-6 ring-1 ring-ink-200">
-        <h2 className="text-xl font-bold">Your requests</h2>
+        <h2 className="text-xl font-bold">{t("Your requests")}</h2>
         {mine.length ? (
           <ul className="mt-3">
             {mine.map((v) => (
               <li key={v.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 py-3">
                 <span className="font-semibold">{v.dorm_name}</span>
-                <Badge small soft kind={STATUS[v.status]?.kind ?? "neu"}>{STATUS[v.status]?.text ?? v.status}</Badge>
+                <Badge small soft kind={STATUS[v.status]?.kind ?? "neu"}>{t(STATUS[v.status]?.text ?? v.status)}</Badge>
               </li>
             ))}
           </ul>
-        ) : <p className="mt-2 text-sm text-ink-600">No requests yet.</p>}
-        <Link href="/dorms" className="mt-4 inline-block text-sm font-semibold text-brand-700 underline underline-offset-2">Find dorms</Link>
+        ) : <p className="mt-2 text-sm text-ink-600">{t("No requests yet.")}</p>}
+        <Link href="/dorms" className="mt-4 inline-block text-sm font-semibold text-brand-700 underline underline-offset-2">{t("Find dorms")}</Link>
       </section>
 
       {user && demoTools && (
         <section id="demo" className="mt-6 rounded-3xl border-2 border-dashed border-check-500 bg-check-50 p-6">
-          <h2 className="text-xl font-bold">Demo tools <span className="text-sm font-normal text-check-700">· for the class presentation only</span></h2>
-          <p className="mt-1 text-sm text-ink-700">Switch your own account to try each role without waiting for an admin. Turn this off in Admin after the demo.</p>
+          <h2 className="text-xl font-bold">{t("Demo tools")} <span className="text-sm font-normal text-check-700">{t("· for the class presentation only")}</span></h2>
+          <p className="mt-1 text-sm text-ink-700">{t("Switch your own account to try each role without waiting for an admin. Turn this off in Admin after the demo.")}</p>
           <form action={demoSwitch} className="mt-4 grid gap-3 sm:grid-cols-[1fr_1.4fr_auto] sm:items-end">
-            <label className="flex flex-col gap-1.5 text-sm font-semibold">Be a
+            <label className="flex flex-col gap-1.5 text-sm font-semibold">{t("Be a")}
               <select name="role" defaultValue="tenant" className="h-12 rounded-xl border border-ink-300 bg-white px-3 font-normal">
-                <option value="student">Verified student</option>
-                <option value="tenant">Tenant of a dorm</option>
-                <option value="owner">Owner of a sample dorm</option>
-                <option value="admin">Admin</option>
+                <option value="student">{t("Verified student")}</option>
+                <option value="tenant">{t("Tenant of a dorm")}</option>
+                <option value="owner">{t("Owner of a sample dorm")}</option>
+                <option value="admin">{t("Admin")}</option>
               </select>
             </label>
-            <label className="flex flex-col gap-1.5 text-sm font-semibold">Dorm (for tenant or owner)
+            <label className="flex flex-col gap-1.5 text-sm font-semibold">{t("Dorm (for tenant or owner)")}
               <select name="dorm_id" defaultValue={pre} className="h-12 rounded-xl border border-ink-300 bg-white px-3 font-normal">
-                <option value="">None</option>
+                <option value="">{t("None")}</option>
                 {dorms.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </select>
             </label>
-            <SubmitButton pendingText="Switching…" className="fd-btn h-12 rounded-[3px] bg-ink-900 px-6 font-semibold text-white">Switch</SubmitButton>
+            <SubmitButton pendingText={t("Switching…")} className="fd-btn h-12 rounded-[3px] bg-ink-900 px-6 font-semibold text-white">{t("Switch")}</SubmitButton>
           </form>
-          {sp.demo === "ok" && <p className="mt-3 text-sm text-ok-700">Switched.</p>}
-          {sp.demo === "error" && <p className="mt-3 text-sm text-alert-700">Could not switch. Demo tools may be off, or the database update (update-2.sql) has not been run.</p>}
+          {sp.demo === "ok" && <p className="mt-3 text-sm text-ok-700">{t("Switched.")}</p>}
+          {sp.demo === "error" && <p className="mt-3 text-sm text-alert-700">{t("Could not switch. Demo tools may be off, or the database update (update-2.sql) has not been run.")}</p>}
         </section>
       )}
     </div>

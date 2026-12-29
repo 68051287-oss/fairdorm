@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/i18n/client";
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Icon } from "./Icon";
@@ -23,6 +24,7 @@ export function UploadField({
   accept?: string;
   max?: number;
 }) {
+  const t = useT();
   const [items, setItems] = useState<Item[]>([]);
   const urls = useRef<string[]>([]);
   useEffect(() => () => urls.current.forEach((u) => URL.revokeObjectURL(u)), []);
@@ -83,13 +85,13 @@ export function UploadField({
                 </div>
               )}
               <span className={`absolute inset-x-0 bottom-0 truncate px-2 py-1 text-xs font-semibold text-white ${it.state === "done" ? "bg-ok-700" : it.state === "error" ? "bg-alert-700" : "bg-ink-800"}`}>
-                {it.state === "done" ? "Uploaded" : it.state === "error" ? it.error : "Uploading…"}
+                {it.state === "done" ? t("Uploaded") : it.state === "error" ? it.error : t("Uploading…")}
               </span>
               <button
                 type="button"
                 onClick={() => remove(it)}
-                aria-label={`Remove ${it.name}`}
-                title="Remove"
+                aria-label={t("Remove {0}", it.name)}
+                title={t("Remove")}
                 className="absolute right-1.5 top-1.5 grid size-8 place-items-center rounded-full bg-white text-ink-900 shadow ring-1 ring-ink-200 hover:bg-alert-50 hover:text-alert-700"
               >
                 <Icon name="x" size={16} />
@@ -102,14 +104,14 @@ export function UploadField({
       {!full && (
         <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-dashed border-ink-300 px-4 py-3 font-normal hover:bg-ink-50">
           <Icon name="flag" size={18} className="text-ink-500" />
-          <span className="min-w-0 flex-1">{items.length ? `Add more (up to ${max})` : `Choose photos${accept.includes("pdf") ? " or PDFs" : ""} (up to ${max})`}</span>
-          <span className="shrink-0 font-semibold text-brand-700">Browse</span>
+          <span className="min-w-0 flex-1">{items.length ? t("Add more (up to {0})", max) : t("Choose photos{0} (up to {1})", accept.includes("pdf") ? " or PDFs" : "", max)}</span>
+          <span className="shrink-0 font-semibold text-brand-700">{t("Browse")}</span>
           <input type="file" accept={accept} multiple onChange={onFiles} className="sr-only" />
         </label>
       )}
       {uploading && (
         // stops the form from being sent before every file is up; the browser shows the title as the reason
-        <input aria-hidden="true" tabIndex={-1} required value="" onChange={() => undefined} title="Wait until every file says Uploaded" className="sr-only" />
+        <input aria-hidden="true" tabIndex={-1} required value="" onChange={() => undefined} title={t("Wait until every file says Uploaded")} className="sr-only" />
       )}
       {hint && <span className="text-xs font-normal text-ink-600">{hint}</span>}
     </div>

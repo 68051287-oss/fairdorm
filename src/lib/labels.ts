@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import type { Dorm, Review, Tariff } from "./types";
 
 export type UtilityLabel = { kind: "ok" | "red" | "amb"; text: string; detail: string };
@@ -9,24 +10,24 @@ export function electricityLabel(rate: number | null, dorm: Dorm, tariff: Tariff
   if (dorm.utility_cost_per_unit != null) {
     const cost = Number(dorm.utility_cost_per_unit);
     if (rate <= cost + 0.005)
-      return { kind: "ok", text: "At utility cost", detail: `Same as the building's own bill (${baht2(cost)} per unit).` };
-    return { kind: "red", text: "Above utility cost", detail: `${baht2(rate - cost)} per unit above the building's own bill (${baht2(cost)}).` };
+      return { kind: "ok", text: "At utility cost", detail: t("Same as the building's own bill ({0} per unit).", baht2(cost)) };
+    return { kind: "red", text: "Above utility cost", detail: t("{0} per unit above the building's own bill ({1}).", baht2(rate - cost), baht2(cost)) };
   }
-  if (!tariff) return { kind: "amb", text: "Estimate only", detail: "No utility bill uploaded yet." };
+  if (!tariff) return { kind: "amb", text: "Estimate only", detail: t("No utility bill uploaded yet.") };
   const diff = rate - Number(tariff.avg_rate_per_unit);
   return {
     kind: "amb",
     text: "Estimate only",
     detail:
       diff > 0.005
-        ? `No building bill yet. About ${baht2(diff)} per unit above the ${tariff.provider} average (${baht2(Number(tariff.avg_rate_per_unit))}).`
-        : `No building bill yet. Close to the ${tariff.provider} average (${baht2(Number(tariff.avg_rate_per_unit))}).`,
+        ? t("No building bill yet. About {0} per unit above the {1} average ({2}).", baht2(diff), tariff.provider, baht2(Number(tariff.avg_rate_per_unit)))
+        : t("No building bill yet. Close to the {0} average ({1}).", tariff.provider, baht2(Number(tariff.avg_rate_per_unit))),
   };
 }
 
 export function waterLabel(rate: number | null, tariff: Tariff | undefined): UtilityLabel | null {
   if (rate == null) return null;
-  return { kind: "amb", text: "Estimate only", detail: tariff ? `Compared with the published water tariff (${baht2(Number(tariff.avg_rate_per_unit))}).` : "No water tariff set yet." };
+  return { kind: "amb", text: "Estimate only", detail: tariff ? t("Compared with the published water tariff ({0}).", baht2(Number(tariff.avg_rate_per_unit))) : t("No water tariff set yet.") };
 }
 
 // The 2025 OCPB notification covers landlords renting out 3 or more units,
