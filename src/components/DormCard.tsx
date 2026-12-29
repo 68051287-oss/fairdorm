@@ -18,8 +18,8 @@ export function DormCard({ d }: { d: DormListItem }) {
   const v = vacancyStatus(d);
   const real = d.cost?.total;
   return (
-    <Link href={`/dorms/${d.id}`} className="group flex flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-ink-200 transition hover:shadow-lg">
-      <PhotoBox label={`${d.name} photo`} src={d.photo_urls?.[0] ?? d.photo_url} />
+    <Link href={`/dorms/${d.id}`} className="fd-lift group flex flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-ink-200">
+      <div className="overflow-hidden"><PhotoBox className="fd-zoom" label={`${d.name} photo`} src={d.photo_urls?.[0] ?? d.photo_url} /></div>
       <div className="flex flex-1 flex-col gap-2 p-5">
         <div className="flex items-baseline justify-between gap-3">
           <h3 className="text-lg font-bold group-hover:text-brand-700">{d.name}</h3>

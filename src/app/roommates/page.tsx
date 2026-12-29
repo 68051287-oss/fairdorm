@@ -162,7 +162,7 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
             </FilterForm>
 
             <div className="flex flex-col gap-4">
-              {sp.posted === "1" && <p className="rounded-2xl bg-ok-50 p-4 text-sm text-ok-700">Your profile is posted.</p>}
+              {sp.posted === "1" && <p role="status" className="rounded-2xl bg-ok-50 p-4 text-sm text-ok-700">Your profile is posted.</p>}
               {mine.map((m) => (
                 <form key={m.id} action={closeRoommatePost} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-ink-50 p-4 text-sm">
                   <input type="hidden" name="id" value={m.id} />
@@ -179,12 +179,12 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
                 {budget ? ` · budget up to ${baht(budget)}` : ""}
               </p>
               {posts.length === 0 && <p className="rounded-2xl bg-ink-50 p-6 text-ink-700">No posts match these filters.</p>}
-              <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
+              <div className="fd-stagger grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
                 {posts.map((p) => {
                   const req = outByPost.get(p.id);
                   const room = p.kind === "has_room";
                   return (
-                    <article key={p.id} className={`flex flex-col gap-3 rounded-3xl p-5 ring-1 ${room ? "ring-brand-200" : "ring-ink-200"}`}>
+                    <article key={p.id} className={`fd-lift flex flex-col gap-3 rounded-3xl bg-white p-5 ring-1 ${room ? "ring-brand-200" : "ring-ink-200"}`}>
                       <div className="flex items-start gap-3">
                         <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-100 text-lg font-bold text-brand-800">{p.display_name.slice(0, 1).toUpperCase()}</span>
                         <div className="min-w-0 flex-1">

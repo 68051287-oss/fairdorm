@@ -41,7 +41,7 @@ export default async function ChatPage({ params }: PageProps<"/roommates/chat/[i
           </div>
         </div>
         {conn.status === "accepted" && conn.other_contact && (
-          <p className="flex items-center gap-2 rounded-full bg-ok-50 px-4 py-2 text-sm text-ok-700"><Icon name="chat" size={16} />LINE: <b>{conn.other_contact}</b></p>
+          <p role="status" className="flex items-center gap-2 rounded-full bg-ok-50 px-4 py-2 text-sm text-ok-700"><Icon name="chat" size={16} />LINE: <b>{conn.other_contact}</b></p>
         )}
       </div>
 

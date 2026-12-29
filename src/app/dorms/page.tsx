@@ -55,15 +55,15 @@ export default async function DormsPage({ searchParams }: PageProps<"/dorms">) {
           <Link href={`/dorms?university=${f.university}`} className="text-center text-sm text-brand-700 underline underline-offset-2">Clear all</Link>
         </FilterForm>
 
-        <div className="flex flex-col gap-4">
+        <div className="fd-stagger flex flex-col gap-4">
           {dorms.length === 0 && (
             <div className="rounded-3xl bg-ink-50 p-8 text-center"><b>No dorms match these filters.</b><p className="text-ink-600">Try a higher budget or clear a filter.</p></div>
           )}
           {dorms.map((d) => {
             const v = vacancyStatus(d);
             return (
-              <Link key={d.id} href={`/dorms/${d.id}`} className="grid gap-4 rounded-3xl p-3 ring-1 ring-ink-200 transition hover:shadow-lg sm:grid-cols-[220px_1fr]">
-                <PhotoBox className="rounded-2xl" label={`${d.name} photo`} />
+              <Link key={d.id} href={`/dorms/${d.id}`} className="fd-lift group grid gap-4 rounded-3xl bg-white p-3 ring-1 ring-ink-200 sm:grid-cols-[220px_1fr]">
+                <div className="overflow-hidden rounded-2xl"><PhotoBox className="fd-zoom" label={`${d.name} photo`} src={d.photo_urls?.[0] ?? d.photo_url} /></div>
                 <div className="flex flex-col gap-2 py-1 pr-2">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h2 className="text-lg font-bold">{d.name}</h2>

@@ -38,8 +38,8 @@ export default async function OwnerDashboard({ searchParams }: PageProps<"/owner
         <Link href="/owners#start" className="inline-flex h-11 items-center rounded-full px-5 font-semibold text-brand-700 ring-1 ring-brand-600 hover:bg-brand-50">Add another dorm</Link>
       </div>
 
-      {sp.submitted === "1" && <p className="mt-6 rounded-2xl bg-ok-50 p-4 text-sm text-ok-700">Sent. An admin will check your documents, then your dorm goes live.</p>}
-      {typeof sp.saved === "string" && SAVED[sp.saved] && <p className="mt-6 rounded-2xl bg-ok-50 p-4 text-sm text-ok-700">{SAVED[sp.saved]}</p>}
+      {sp.submitted === "1" && <p role="status" className="mt-6 rounded-2xl bg-ok-50 p-4 text-sm text-ok-700">Sent. An admin will check your documents, then your dorm goes live.</p>}
+      {typeof sp.saved === "string" && SAVED[sp.saved] && <p role="status" className="mt-6 rounded-2xl bg-ok-50 p-4 text-sm text-ok-700">{SAVED[sp.saved]}</p>}
       {sp.error === "price" && <p className="mt-6 rounded-2xl bg-alert-50 p-4 text-sm text-alert-700">Lowest rent must be at least 500 ฿.</p>}
 
       {dorms.length === 0 && (

@@ -32,7 +32,7 @@ export function LoginButtons({ next, enabled }: { next: string; enabled: boolean
           <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@kmitl.ac.th" className="h-12 rounded-xl border border-ink-300 px-3 font-normal" disabled={!enabled} />
         </label>
         <button disabled={!enabled || state === "sending"} className="h-12 rounded-full font-semibold text-brand-700 ring-1 ring-brand-600 hover:bg-brand-50 disabled:opacity-50">{state === "sending" ? "Sending…" : "Email me a sign-in link"}</button>
-        {state === "sent" && <p className="rounded-xl bg-ok-50 p-3 text-sm text-ok-700">Check your inbox for a sign-in link.</p>}
+        {state === "sent" && <p role="status" className="rounded-xl bg-ok-50 p-3 text-sm text-ok-700">Check your inbox for a sign-in link.</p>}
         {state === "error" && <p className="rounded-xl bg-alert-50 p-3 text-sm text-alert-700">Couldn&apos;t send the link. Try again in a minute.</p>}
       </form>
     </div>

@@ -16,12 +16,12 @@ export default async function Home() {
     <>
       <section className="bg-brand-50">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.1fr_1fr] md:py-16">
-          <div className="flex flex-col gap-5">
+          <div className="fd-hero-text flex flex-col gap-5">
             <span className="w-fit rounded-full bg-white px-3 py-1 text-sm font-semibold text-brand-700 ring-1 ring-brand-200">For university students</span>
             <h1 className="text-4xl font-bold leading-tight tracking-tight md:text-5xl">Find a fair dorm before you sign</h1>
             <p className="max-w-xl text-lg text-ink-700">Real monthly costs from verified tenants, reviews owners can&apos;t delete, and rooms confirmed available every week.</p>
           </div>
-          <form action="/dorms" className="flex min-w-0 flex-col gap-4 rounded-3xl bg-white p-6 shadow-xl ring-1 ring-ink-100">
+          <form action="/dorms" className="fd-hero-card flex min-w-0 flex-col gap-4 rounded-3xl bg-white p-6 shadow-xl ring-1 ring-ink-100">
             <h2 className="text-lg font-bold">Search dorms near campus</h2>
             <label className="flex flex-col gap-1.5 text-sm font-semibold">University
               <select name="university" defaultValue="kmitl" className="h-12 w-full min-w-0 rounded-xl border border-ink-300 bg-white px-3 font-normal">
@@ -51,7 +51,7 @@ export default async function Home() {
 
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <h2 className="text-2xl font-bold">Why FairDorm</h2>
-        <div className="mt-6 grid gap-5 md:grid-cols-3">
+        <div className="fd-stagger mt-6 grid gap-5 md:grid-cols-3">
           {WHY.map((w) => (
             <div key={w.title} className="flex flex-col gap-3 rounded-3xl bg-ink-50 p-6">
               <span className="grid size-11 place-items-center rounded-2xl bg-white text-brand-600 ring-1 ring-ink-100"><Icon name={w.icon} size={20} /></span>
@@ -70,14 +70,14 @@ export default async function Home() {
           </div>
           <Link href="/dorms?university=kmitl" className="shrink-0 font-semibold text-brand-700 underline underline-offset-4">See all</Link>
         </div>
-        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="fd-stagger mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {dorms.slice(0, 3).map((d) => <DormCard key={d.id} d={d} />)}
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
         <h2 className="text-2xl font-bold">How it works</h2>
-        <ol className="mt-6 grid gap-4 md:grid-cols-4">
+        <ol className="fd-stagger mt-6 grid gap-4 md:grid-cols-4">
           {STEPS.map((s, i) => (
             <li key={s} className="flex gap-3 rounded-2xl p-1">
               <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-600 font-bold text-white">{i + 1}</span>

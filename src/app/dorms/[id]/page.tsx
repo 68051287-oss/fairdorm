@@ -139,7 +139,7 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
 
           <section id="reviews" className="rounded-3xl p-6 ring-1 ring-ink-200">
             {sp.flagged === "1" && <p className="mb-4 rounded-xl bg-info-50 p-3 text-sm text-info-700">Thanks. An admin will check that review.</p>}
-            {sp.reviewed === "1" && <p className="mb-4 rounded-xl bg-ok-50 p-3 text-sm text-ok-700">Thanks. Your review and monthly cost are posted.</p>}
+            {sp.reviewed === "1" && <p role="status" className="mb-4 rounded-xl bg-ok-50 p-3 text-sm text-ok-700">Thanks. Your review and monthly cost are posted.</p>}
             <h2 className="text-xl font-bold">Reviews from verified tenants</h2>
             {reviews.length ? (
               <>
@@ -215,7 +215,7 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
                 </div>
               </details>
             </form>
-            {reported === "1" && <p className="rounded-xl bg-ok-50 p-3 text-sm text-ok-700">Thanks. We got your report.</p>}
+            {reported === "1" && <p role="status" className="rounded-xl bg-ok-50 p-3 text-sm text-ok-700">Thanks. We got your report.</p>}
             {reported === "demo" && <p className="rounded-xl bg-check-50 p-3 text-sm text-check-700">Demo mode: reports are saved once the database is connected.</p>}
           </div>
           <div className="flex flex-col gap-3 rounded-3xl p-6 ring-1 ring-ink-200">

@@ -59,7 +59,7 @@ export default async function OwnersPage({ searchParams }: PageProps<"/owners">)
               {dormCount > 0 && <Link href="/owner" className="inline-flex h-12 items-center rounded-full bg-white px-7 font-semibold text-brand-800 ring-1 ring-brand-600">Go to my dashboard</Link>}
             </div>
           </div>
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="fd-stagger grid gap-3 sm:grid-cols-2">
             {[
               ["phone", "Verify your phone once", "A 6-digit code proves students can reach you."],
               ["shield", "Documents checked by us", "Land title or house registration, then we delete the copy."],

@@ -55,3 +55,43 @@ input, select, textarea { font-size: 16px; }
 
 @keyframes fd-bar { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
 @media (prefers-reduced-motion: reduce) { .animate-pulse, [class*="fd-bar"] { animation: none; } }
+
+/* ---------- Motion: small and quick, off for people who ask for less motion ---------- */
+@keyframes fd-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes fd-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fd-pop { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes fd-float-in { from { opacity: 0; transform: translateY(20px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* each page fades up a little when you arrive */
+.fd-page { animation: fd-rise 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* lists of cards arrive one after another */
+.fd-stagger > * { animation: fd-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.fd-stagger > *:nth-child(2) { animation-delay: 60ms; }
+.fd-stagger > *:nth-child(3) { animation-delay: 120ms; }
+.fd-stagger > *:nth-child(4) { animation-delay: 180ms; }
+.fd-stagger > *:nth-child(5) { animation-delay: 240ms; }
+.fd-stagger > *:nth-child(6) { animation-delay: 300ms; }
+.fd-stagger > *:nth-child(n + 7) { animation-delay: 340ms; }
+
+/* hero: headline first, then the search card */
+.fd-hero-text { animation: fd-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.fd-hero-card { animation: fd-float-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.12s both; }
+
+/* "Saved", "Sent", "Approved" messages pop in */
+[role="status"] { animation: fd-pop 0.3s ease-out both; }
+
+/* cards lift a little under the pointer */
+.fd-lift { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.fd-lift:hover { transform: translateY(-3px); box-shadow: 0 12px 28px -12px rgb(30 27 75 / 0.25); }
+.fd-zoom { transition: transform 0.4s ease; }
+.group:hover .fd-zoom { transform: scale(1.04); }
+
+/* buttons and links change colour smoothly; buttons press in */
+a, button, summary { transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease; }
+button:active { transform: scale(0.97); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
+  .fd-lift:hover, .group:hover .fd-zoom, button:active { transform: none; }
+}
