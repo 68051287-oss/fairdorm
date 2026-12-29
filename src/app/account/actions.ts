@@ -7,6 +7,7 @@ export async function requestTenantVerification(formData: FormData) {
   const dormId = String(formData.get("dorm_id") ?? "");
   const proof = String(formData.get("proof") ?? "");
   const moved = String(formData.get("moved_in") ?? "");
+  const proofPath = String(formData.get("proof_path") ?? "");
   if (!hasSupabase) redirect("/account?sent=demo");
   if (!/^[0-9a-f-]{36}$/i.test(dormId)) redirect("/account?error=dorm");
   const sb = await createClient();
@@ -20,6 +21,8 @@ export async function requestTenantVerification(formData: FormData) {
       kind: "tenant",
       status: "pending",
       note: `Proof: ${proof.slice(0, 40)}${moved ? ` · moved in ${moved.slice(0, 10)}` : ""}`,
+      // only accept a file inside the user's own folder
+      proof_path: proofPath.startsWith(`${data.user.id}/`) ? proofPath.slice(0, 200) : null,
     });
   }
   revalidatePath("/account");

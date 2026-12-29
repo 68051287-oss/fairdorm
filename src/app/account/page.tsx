@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser, demoMode, searchDorms, getDemoTools, getMyTenantDorms } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/Badge";
+import { UploadField } from "@/components/UploadField";
 import { demoSwitch, requestTenantVerification } from "./actions";
 
 const STATUS: Record<string, { kind: "ok" | "amb" | "info" | "neu"; text: string }> = {
@@ -82,7 +83,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
           <label className="flex flex-col gap-1.5 text-sm font-semibold">Moved in
             <input type="month" name="moved_in" className="h-12 rounded-xl border border-ink-300 px-3 font-normal" />
           </label>
-          <p className="rounded-2xl bg-ink-50 p-4 text-sm text-ink-700 sm:col-span-2">Uploading the document comes in the next update. For now the request goes to the admin queue.</p>
+          <div className="sm:col-span-2"><UploadField bucket="proofs" name="proof_path" label="Upload the document" hint="Only admins can open it. We delete it after checking. Cover any ID numbers first." /></div>
           <button className="h-12 rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700 sm:col-span-2 sm:w-fit sm:px-8">Send for review</button>
         </form>
         {sp.sent === "1" && <p className="mt-4 rounded-xl bg-ok-50 p-3 text-sm text-ok-700">Sent. You&apos;ll see the result below.</p>}

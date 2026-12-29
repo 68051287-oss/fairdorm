@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient, hasSupabase } from "@/lib/supabase/server";
+import { photoUrlFrom } from "@/lib/uploads";
 
 async function signedIn() {
   if (!hasSupabase) redirect("/owners?error=demo");
@@ -66,6 +67,7 @@ export async function submitDorm(formData: FormData) {
       licensed_dormitory: formData.get("licensed") === "yes",
       utility_cost_per_unit: rate(formData.get("utility_cost"), 50),
       travel,
+      photo_url: photoUrlFrom(sb, uid, String(formData.get("photo_path") ?? "")),
     })
     .select("id")
     .single();
@@ -77,6 +79,7 @@ export async function submitDorm(formData: FormData) {
     kind: "owner",
     status: "pending",
     checks: { phone: true, documents: null, pin: null },
+    proof_path: String(formData.get("proof_path") ?? "").startsWith(`${uid}/`) ? String(formData.get("proof_path")).slice(0, 200) : null,
     note: `New dorm: ${name}. Documents: ${String(formData.get("proof") ?? "Land title or house registration").slice(0, 60)}`,
   });
   revalidatePath("/owner");

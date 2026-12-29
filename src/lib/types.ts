@@ -28,6 +28,7 @@ export type Dorm = {
   lease_checked_at: string | null;
   travel: Travel[];
   is_sample: boolean;
+  photo_url?: string | null;
 };
 
 export type CostSummary = {
@@ -67,7 +68,7 @@ export type Tariff = {
 
 export type University = { id: string; name: string; short_name: string; utility_provider: string; active: boolean };
 
-export type DormListItem = Dorm & { cost: CostSummary | null; rating: number | null; reviewCount: number };
+export type DormListItem = Dorm & { cost: CostSummary | null; rating: number | null; reviewCount: number; reach: number };
 
 export type Verification = {
   id: string;
@@ -77,6 +78,8 @@ export type Verification = {
   status: "pending" | "needs_proof" | "approved" | "rejected";
   checks: Record<string, boolean | null>;
   note: string | null;
+  proof_path?: string | null;
+  proof_url?: string | null;
   created_at: string;
 };
 

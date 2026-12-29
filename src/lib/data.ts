@@ -23,26 +23,27 @@ export async function getFaculties(university: string): Promise<string[]> {
   return (data ?? []).map((f) => f.name);
 }
 
-async function allDorms(university: string): Promise<{ dorms: Dorm[]; costs: CostSummary[]; reviews: Review[] }> {
+async function allDorms(university: string): Promise<{ dorms: Dorm[]; costs: CostSummary[]; reviews: Review[]; flags: { dorm_id: string; reports_30d: number }[] }> {
   if (demoMode)
-    return { dorms: demo.demoDorms.filter((d) => d.university_id === university), costs: demo.demoCosts, reviews: demo.demoReviews };
+    return { dorms: demo.demoDorms.filter((d) => d.university_id === university), costs: demo.demoCosts, reviews: demo.demoReviews, flags: demo.demoFlags };
   const sb = await createClient();
   const { data: dorms } = await sb.from("dorms").select("*").eq("university_id", university).eq("status", "published");
   const ids = (dorms ?? []).map((d) => d.id);
-  if (!ids.length) return { dorms: [], costs: [], reviews: [] };
-  const [{ data: costs }, { data: reviews }] = await Promise.all([
+  if (!ids.length) return { dorms: [], costs: [], reviews: [], flags: [] };
+  const [{ data: costs }, { data: reviews }, { data: flags }] = await Promise.all([
     sb.from("dorm_cost_summary").select("*").in("dorm_id", ids),
     sb.from("public_reviews").select("*").in("dorm_id", ids),
+    sb.from("dorm_reach_flags").select("dorm_id, reports_30d").in("dorm_id", ids),
   ]);
-  return { dorms: (dorms ?? []) as Dorm[], costs: (costs ?? []) as CostSummary[], reviews: (reviews ?? []) as Review[] };
+  return { dorms: (dorms ?? []) as Dorm[], costs: (costs ?? []) as CostSummary[], reviews: (reviews ?? []) as Review[], flags: flags ?? [] };
 }
 
 export async function searchDorms(f: DormFilters): Promise<DormListItem[]> {
-  const { dorms, costs, reviews } = await allDorms(f.university ?? "kmitl");
+  const { dorms, costs, reviews, flags } = await allDorms(f.university ?? "kmitl");
   const now = Date.now();
   let items: DormListItem[] = dorms.map((d) => {
     const rs = reviews.filter((r) => r.dorm_id === d.id);
-    return { ...d, cost: costs.find((c) => c.dorm_id === d.id) ?? null, rating: avg(rs), reviewCount: rs.length };
+    return { ...d, cost: costs.find((c) => c.dorm_id === d.id) ?? null, rating: avg(rs), reviewCount: rs.length, reach: flags.find((x) => x.dorm_id === d.id)?.reports_30d ?? 0 };
   });
   if (f.maxBudget) items = items.filter((d) => (d.cost?.total ?? d.rent_min) <= f.maxBudget! || (f.roomForTwo && d.room_for_two && (d.cost?.total ?? d.rent_min) / 2 <= f.maxBudget!));
   if (f.vacancy) items = items.filter((d) => d.rooms_available > 0 && d.vacancy_confirmed_at && now - new Date(d.vacancy_confirmed_at).getTime() <= 7 * 86_400_000);
@@ -50,8 +51,10 @@ export async function searchDorms(f: DormFilters): Promise<DormListItem[]> {
   if (f.roomForTwo) items = items.filter((d) => d.room_for_two);
   if (f.phone) items = items.filter((d) => d.phone_verified);
   const key = f.sort ?? "real";
+  // Dorms with 3+ "can't reach the owner" reports in 30 days go to the bottom until the owner verifies again
   items.sort((a, b) =>
-    key === "distance" ? (a.distance_m ?? 1e9) - (b.distance_m ?? 1e9) : key === "rating" ? (b.rating ?? 0) - (a.rating ?? 0) : (a.cost?.total ?? a.rent_min) - (b.cost?.total ?? b.rent_min)
+    Number(a.reach >= 3) - Number(b.reach >= 3) ||
+    (key === "distance" ? (a.distance_m ?? 1e9) - (b.distance_m ?? 1e9) : key === "rating" ? (b.rating ?? 0) - (a.rating ?? 0) : (a.cost?.total ?? a.rent_min) - (b.cost?.total ?? b.rent_min))
   );
   return items;
 }
@@ -60,17 +63,18 @@ export async function getDorm(id: string) {
   if (demoMode) {
     const dorm = demo.demoDorms.find((d) => d.id === id);
     if (!dorm) return null;
-    return { dorm, cost: demo.demoCosts.find((c) => c.dorm_id === id) ?? null, reviews: demo.demoReviews.filter((r) => r.dorm_id === id) };
+    return { dorm, cost: demo.demoCosts.find((c) => c.dorm_id === id) ?? null, reviews: demo.demoReviews.filter((r) => r.dorm_id === id), reach: demo.demoFlags.find((f) => f.dorm_id === id)?.reports_30d ?? 0 };
   }
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const sb = await createClient();
   const { data: dorm } = await sb.from("dorms").select("*").eq("id", id).maybeSingle();
   if (!dorm) return null;
-  const [{ data: cost }, { data: reviews }] = await Promise.all([
+  const [{ data: cost }, { data: reviews }, { data: flag }] = await Promise.all([
     sb.from("dorm_cost_summary").select("*").eq("dorm_id", id).maybeSingle(),
     sb.from("public_reviews").select("*").eq("dorm_id", id).order("created_at", { ascending: false }),
+    sb.from("dorm_reach_flags").select("reports_30d").eq("dorm_id", id).maybeSingle(),
   ]);
-  return { dorm: dorm as Dorm, cost: (cost ?? null) as CostSummary | null, reviews: (reviews ?? []) as Review[] };
+  return { dorm: dorm as Dorm, cost: (cost ?? null) as CostSummary | null, reviews: (reviews ?? []) as Review[], reach: flag?.reports_30d ?? 0 };
 }
 
 export const getTariffs = cache(async (): Promise<Tariff[]> => {
@@ -119,7 +123,7 @@ export async function getAdminData(): Promise<{ queue: Verification[]; flags: Re
     return { queue: demo.demoVerifications, flags: demo.demoFlags, tariffs: demo.demoTariffs, counts: { dorms: demo.demoDorms.length, reviews: demo.demoReviews.length, reports: demo.demoCosts.reduce((a, c) => a + c.reports, 0) } };
   const sb = await createClient();
   const [{ data: queue }, { data: flags }, tariffs, d, r, c] = await Promise.all([
-    sb.from("verifications").select("id, dorm_id, kind, status, checks, note, created_at, dorms(name)").in("status", ["pending", "needs_proof"]).order("created_at"),
+    sb.from("verifications").select("id, dorm_id, kind, status, checks, note, proof_path, created_at, dorms(name)").in("status", ["pending", "needs_proof"]).order("created_at"),
     sb.from("dorm_reach_flags").select("dorm_id, reports_30d"),
     getTariffs(),
     sb.from("dorms").select("id", { count: "exact", head: true }),
@@ -128,8 +132,16 @@ export async function getAdminData(): Promise<{ queue: Verification[]; flags: Re
   ]);
   type Row = { dorms?: { name: string } | { name: string }[] | null };
   const nameOf = (x: Row) => (Array.isArray(x.dorms) ? x.dorms[0]?.name : x.dorms?.name) ?? "Unknown dorm";
+  const withUrls = await Promise.all(
+    (queue ?? []).map(async (v) => {
+      const row = v as unknown as Verification;
+      let proof_url: string | null = null;
+      if (row.proof_path) proof_url = (await sb.storage.from("proofs").createSignedUrl(row.proof_path, 600)).data?.signedUrl ?? null;
+      return { ...row, proof_url, dorm_name: nameOf(v as Row) };
+    })
+  );
   return {
-    queue: (queue ?? []).map((v) => ({ ...(v as unknown as Verification), dorm_name: nameOf(v as Row) })),
+    queue: withUrls,
     flags: await withDormNames(sb, flags ?? []),
     tariffs,
     counts: { dorms: d.count ?? 0, reviews: r.count ?? 0, reports: c.count ?? 0 },

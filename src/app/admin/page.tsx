@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getAdminData, getCurrentUser, getDemoTools, demoMode } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/Badge";
-import { addTariff, decideVerification, resolveFlags, setDemoTools, setReviewStatus } from "./actions";
+import { addTariff, decideVerification, resolveFlags, saveLeaseCheck, setDemoTools, setReviewStatus } from "./actions";
 
 const CHECK_LABEL: Record<string, string> = { name: "Name", dorm: "Dorm", dates: "Dates", phone: "Phone OTP", documents: "Documents", pin: "Map pin" };
 
@@ -23,8 +23,15 @@ export default async function AdminPage() {
   type Recent = { id: string; body: string; status: string; created_at: string; dorms: { name: string } | { name: string }[] | null };
   const recentP = demoMode
     ? Promise.resolve([] as Recent[])
-    : createClient().then(async (sb) => ((await sb.from("reviews").select("id, body, status, created_at, dorms(name)").order("created_at", { ascending: false }).limit(8)).data ?? []) as Recent[]);
-  const [{ queue, flags, tariffs, counts }, demoTools, recent] = await Promise.all([getAdminData(), getDemoTools(), recentP]);
+    : createClient().then(async (sb) => {
+        const rows = ((await sb.from("reviews").select("id, body, status, created_at, dorms(name)").order("created_at", { ascending: false }).limit(12)).data ?? []) as Recent[];
+        return rows.sort((a, b) => Number(b.status === "reported") - Number(a.status === "reported"));
+      });
+  type LeaseDorm = { id: string; name: string; units_total: number | null; licensed_dormitory: boolean; lease_utilities_ok: boolean | null; lease_deposit_ok: boolean | null; lease_return_ok: boolean | null; lease_checked_at: string | null };
+  const leaseP = demoMode
+    ? Promise.resolve([] as LeaseDorm[])
+    : createClient().then(async (sb) => ((await sb.from("dorms").select("id, name, units_total, licensed_dormitory, lease_utilities_ok, lease_deposit_ok, lease_return_ok, lease_checked_at").order("name")).data ?? []) as LeaseDorm[]);
+  const [{ queue, flags, tariffs, counts }, demoTools, recent, leaseDorms] = await Promise.all([getAdminData(), getDemoTools(), recentP, leaseP]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -52,7 +59,7 @@ export default async function AdminPage() {
                   <td className="p-3 font-semibold">{v.kind === "tenant" ? "Tenant proof" : "Owner documents"}{v.status === "needs_proof" && <div className="mt-1"><Badge small soft kind="amb">Needs extra proof</Badge></div>}</td>
                   <td className="p-3">{v.dorm_name}</td>
                   <td className="p-3">{Object.entries(v.checks).map(([k, ok]) => <span key={k} className="mr-2 whitespace-nowrap">{CHECK_LABEL[k] ?? k} {ok === true ? "✓" : ok === false ? "✗" : "?"}</span>)}</td>
-                  <td className="p-3 text-ink-700">{v.note}</td>
+                  <td className="p-3 text-ink-700">{v.note}{v.proof_url ? <a href={v.proof_url} target="_blank" rel="noopener noreferrer" className="mt-1 block font-semibold text-brand-700 underline underline-offset-2">Open document</a> : <span className="mt-1 block text-xs text-ink-500">No document uploaded</span>}</td>
                   <td className="p-3">
                     <form action={decideVerification} className="flex flex-wrap gap-2">
                       <input type="hidden" name="id" value={v.id} />
@@ -111,11 +118,12 @@ export default async function AdminPage() {
             {recent.length === 0 && <li className="text-sm text-ink-600">No reviews yet.</li>}
             {recent.map((r) => (
               <li key={r.id} className="flex flex-col gap-2 border-b border-ink-100 py-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="min-w-0 text-sm"><b>{Array.isArray(r.dorms) ? r.dorms[0]?.name : r.dorms?.name}</b> {r.status !== "published" && <Badge small soft kind="neu">{r.status}</Badge>}<p className="line-clamp-2 text-ink-700">{r.body}</p></div>
+                <div className="min-w-0 text-sm"><b>{Array.isArray(r.dorms) ? r.dorms[0]?.name : r.dorms?.name}</b> {r.status === "reported" ? <Badge small soft kind="red" icon="flag">Reported</Badge> : r.status !== "published" && <Badge small soft kind="neu">{r.status}</Badge>}<p className="line-clamp-2 text-ink-700">{r.body}</p></div>
                 <form action={setReviewStatus} className="shrink-0"><input type="hidden" name="id" value={r.id} />
-                  {r.status === "hidden"
-                    ? <button name="status" value="published" className="h-9 rounded-full px-4 text-sm font-semibold ring-1 ring-ink-300">Show again</button>
-                    : <button name="status" value="hidden" className="h-9 rounded-full px-4 text-sm font-semibold text-alert-700 ring-1 ring-alert-700">Hide (breaks rules)</button>}
+                  <div className="flex gap-2">
+                    {r.status !== "published" && <button name="status" value="published" className="h-9 rounded-full px-4 text-sm font-semibold ring-1 ring-ink-300">{r.status === "reported" ? "Keep" : "Show again"}</button>}
+                    {r.status !== "hidden" && <button name="status" value="hidden" className="h-9 rounded-full px-4 text-sm font-semibold text-alert-700 ring-1 ring-alert-700">Hide (breaks rules)</button>}
+                  </div>
                 </form>
               </li>
             ))}
@@ -132,6 +140,33 @@ export default async function AdminPage() {
           </form>
         </section>
       </div>
+
+      <section className="mt-6 rounded-3xl p-6 ring-1 ring-ink-200">
+        <h2 className="text-xl font-bold">Lease check · 2025 OCPB notification</h2>
+        <p className="mt-1 text-sm text-ink-600">Open the lease the owner sent, tick what it includes, then save. Licensed dormitories and buildings under 3 units are not covered.</p>
+        <div className="mt-4 flex flex-col gap-3">
+          {leaseDorms.length === 0 && <p className="text-sm text-ink-600">No dorms.</p>}
+          {leaseDorms.map((d) => {
+            const covered = !d.licensed_dormitory && (d.units_total ?? 0) >= 3;
+            return (
+              <form key={d.id} action={saveLeaseCheck} className="flex flex-col gap-3 rounded-2xl bg-ink-50 p-4 lg:flex-row lg:items-center">
+                <input type="hidden" name="dorm_id" value={d.id} />
+                <div className="min-w-0 lg:w-56"><b className="block truncate">{d.name}</b><span className="text-xs text-ink-600">{covered ? (d.lease_checked_at ? `Checked ${d.lease_checked_at}` : "Not checked yet") : "Not covered"}</span></div>
+                {covered ? (
+                  <>
+                    <div className="flex flex-1 flex-wrap gap-x-5 gap-y-2 text-sm">
+                      <label className="flex items-center gap-2"><input type="checkbox" name="utilities" defaultChecked={d.lease_utilities_ok ?? false} className="size-5" />Utilities ≤ utility charge</label>
+                      <label className="flex items-center gap-2"><input type="checkbox" name="deposit" defaultChecked={d.lease_deposit_ok ?? false} className="size-5" />Deposit + advance ≤ 3 months</label>
+                      <label className="flex items-center gap-2"><input type="checkbox" name="return" defaultChecked={d.lease_return_ok ?? false} className="size-5" />Deposit back in 7 days</label>
+                    </div>
+                    <button disabled={demoMode} className="h-10 rounded-full bg-ink-900 px-5 text-sm font-semibold text-white disabled:opacity-50">Save check</button>
+                  </>
+                ) : <span className="text-sm text-ink-600">Licensed dormitory or under 3 units</span>}
+              </form>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }

@@ -5,10 +5,11 @@ import { createClient } from "@/lib/supabase/server";
 import { Badge, Stars } from "@/components/Badge";
 import { avg, baht, vacancyStatus } from "@/lib/labels";
 import type { Dorm, Review } from "@/lib/types";
-import { confirmVacancy, replyToReview, updatePrices } from "./actions";
+import { confirmVacancy, replyToReview, updatePhoto, updatePrices } from "./actions";
+import { UploadField } from "@/components/UploadField";
 
 type OwnerDorm = Dorm & { status: "draft" | "published" | "hidden" };
-const SAVED: Record<string, string> = { vacancy: "Vacancy confirmed. Students see it as confirmed today.", price: "Prices saved.", reply: "Reply posted." };
+const SAVED: Record<string, string> = { vacancy: "Vacancy confirmed. Students see it as confirmed today.", price: "Prices saved.", reply: "Reply posted.", photo: "Photo updated.", nophoto: "Choose a photo and wait for \"Uploaded\" before saving." };
 const field = "h-11 rounded-xl border border-ink-300 bg-white px-3 font-normal";
 
 export default async function OwnerDashboard({ searchParams }: PageProps<"/owner">) {
@@ -86,6 +87,16 @@ export default async function OwnerDashboard({ searchParams }: PageProps<"/owner
               </form>
 
               <details className="mt-4 rounded-2xl ring-1 ring-ink-200">
+                <summary className="cursor-pointer p-4 font-semibold">Dorm photo</summary>
+                <form action={updatePhoto} className="flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-end">
+                  <input type="hidden" name="dorm_id" value={d.id} />
+                  {d.photo_url && <img src={d.photo_url} alt="" className="h-24 w-32 rounded-xl object-cover" />}
+                  <div className="flex-1"><UploadField bucket="dorm-photos" name="photo_path" accept="image/jpeg,image/png,image/webp" label={d.photo_url ? "Replace photo" : "Add a photo"} /></div>
+                  <button className="h-11 rounded-full bg-ink-900 px-6 font-semibold text-white">Save photo</button>
+                </form>
+              </details>
+
+              <details className="mt-3 rounded-2xl ring-1 ring-ink-200">
                 <summary className="cursor-pointer p-4 font-semibold">Edit prices</summary>
                 <form action={updatePrices} className="grid gap-3 px-4 pb-4 sm:grid-cols-3">
                   <input type="hidden" name="dorm_id" value={d.id} />

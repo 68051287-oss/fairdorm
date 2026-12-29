@@ -19,7 +19,12 @@ export async function decideVerification(formData: FormData) {
   const status = String(formData.get("status"));
   if (!["approved", "needs_proof", "rejected"].includes(status)) return;
   const { sb, uid } = await adminClient();
-  const { data: v } = await sb.from("verifications").update({ status, decided_by: uid, decided_at: new Date().toISOString() }).eq("id", id).select("user_id, kind, dorm_id").maybeSingle();
+  const { data: v } = await sb.from("verifications").update({ status, decided_by: uid, decided_at: new Date().toISOString() }).eq("id", id).select("user_id, kind, dorm_id, proof_path").maybeSingle();
+  // The document is only needed for the check: delete it once a final decision is made
+  if (v?.proof_path && status !== "needs_proof") {
+    await sb.storage.from("proofs").remove([v.proof_path]);
+    await sb.from("verifications").update({ proof_path: null }).eq("id", id);
+  }
   if (status === "approved" && v?.user_id) {
     await sb.from("profiles").update({ role: v.kind === "owner" ? "owner" : "tenant" }).eq("id", v.user_id).neq("role", "admin");
     // An approved owner's new dorm goes live
@@ -60,4 +65,21 @@ export async function setDemoTools(formData: FormData) {
   const { sb } = await adminClient();
   await sb.from("app_settings").update({ demo_tools: formData.get("on") === "1" }).eq("id", 1);
   revalidatePath("/admin");
+}
+
+export async function saveLeaseCheck(formData: FormData) {
+  const id = String(formData.get("dorm_id") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+  const { sb } = await adminClient();
+  await sb
+    .from("dorms")
+    .update({
+      lease_utilities_ok: formData.get("utilities") === "on",
+      lease_deposit_ok: formData.get("deposit") === "on",
+      lease_return_ok: formData.get("return") === "on",
+      lease_checked_at: new Date().toISOString().slice(0, 10),
+    })
+    .eq("id", id);
+  revalidatePath("/admin");
+  revalidatePath(`/dorms/${id}`);
 }

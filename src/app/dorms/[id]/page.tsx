@@ -5,7 +5,7 @@ import { avg, baht, baht2, categoryAverages, depositStat, electricityLabel, leas
 import { Badge, Stars } from "@/components/Badge";
 import { PhotoBox } from "@/components/DormCard";
 import { Icon } from "@/components/Icon";
-import { reportCantReach } from "./actions";
+import { reportCantReach, reportReview } from "./actions";
 
 function LabelBadge({ l }: { l: UtilityLabel | null }) {
   if (!l) return null;
@@ -17,7 +17,8 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
   const sp = await searchParams;
   const [data, tariffs, unis] = await Promise.all([getDorm(id), getTariffs(), getUniversities()]);
   if (!data) notFound();
-  const { dorm: d, cost, reviews } = data;
+  const { dorm: d, cost, reviews, reach } = data;
+  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${d.name} ${d.address ?? ""}`)}`;
   const uni = unis.find((u) => u.id === d.university_id);
   const provider = uni?.utility_provider ?? "MEA";
   const elecT = latestTariff(tariffs, provider, "electricity");
@@ -46,7 +47,7 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">{d.name}</h1>
-          <p className="text-ink-600">{d.address} · {d.distance_m} m from campus {d.is_sample && <span className="ml-1 rounded-full bg-check-50 px-2 py-0.5 text-xs font-semibold text-check-700">Sample data</span>}</p>
+          <p className="text-ink-600">{d.address} · {d.distance_m} m from campus · <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 underline underline-offset-2">Open map</a> {d.is_sample && <span className="ml-1 rounded-full bg-check-50 px-2 py-0.5 text-xs font-semibold text-check-700">Sample data</span>}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {d.phone_verified ? <Badge>Phone verified</Badge> : <Badge kind="amb" soft>Phone not verified</Badge>}
@@ -55,8 +56,14 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
         </div>
       </div>
 
+      {reach >= 3 && (
+        <div className="mt-5 flex gap-3 rounded-2xl bg-alert-50 p-4 text-sm text-alert-700">
+          <Icon name="flag" size={18} className="mt-0.5 shrink-0" />
+          <span><b>{reach} students couldn&apos;t reach this owner in the last 30 days.</b> We asked the owner to verify their phone again, and the dorm is shown lower in search until they do.</span>
+        </div>
+      )}
       <div className="mt-6 grid gap-3 md:h-[380px] md:grid-cols-[2fr_1fr]">
-        <PhotoBox className="rounded-3xl md:aspect-auto md:h-full" label={`${d.name} main photo`} />
+        <PhotoBox className="rounded-3xl md:aspect-auto md:h-full" label={`${d.name} main photo`} src={d.photo_url} />
         <div className="hidden grid-rows-2 gap-3 md:grid">
           <div className="rounded-3xl bg-brand-50" aria-hidden="true" />
           <div className="rounded-3xl bg-ink-50" aria-hidden="true" />
@@ -108,6 +115,7 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
           </section>
 
           <section id="reviews" className="rounded-3xl p-6 ring-1 ring-ink-200">
+            {sp.flagged === "1" && <p className="mb-4 rounded-xl bg-info-50 p-3 text-sm text-info-700">Thanks. An admin will check that review.</p>}
             {sp.reviewed === "1" && <p className="mb-4 rounded-xl bg-ok-50 p-3 text-sm text-ok-700">Thanks. Your review and monthly cost are posted.</p>}
             <h2 className="text-xl font-bold">Reviews from verified tenants</h2>
             {reviews.length ? (
@@ -135,6 +143,11 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
                       <p className="text-[15px] leading-relaxed text-ink-700">{r.body}</p>
                       <div>{r.deposit_returned === true && <Badge small soft>Deposit returned in {r.deposit_days} days</Badge>}{r.deposit_returned === false && <Badge small kind="amb" soft>Deposit not returned</Badge>}</div>
                       {r.owner_reply && <div className="ml-6 rounded-2xl bg-info-50 p-4 text-sm"><b className="text-info-700">Owner reply</b><br />{r.owner_reply}</div>}
+                      <form action={reportReview} className="self-end">
+                        <input type="hidden" name="dorm_id" value={d.id} />
+                        <input type="hidden" name="review_id" value={r.id} />
+                        <button className="text-xs font-semibold text-ink-500 underline underline-offset-2 hover:text-alert-700"title="Report personal data, threats or spam">Report review</button>
+                      </form>
                     </article>
                   ))}
                 </div>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getCurrentUser, demoMode } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { Icon } from "@/components/Icon";
+import { UploadField } from "@/components/UploadField";
 import { requestPhoneCode, submitDorm, verifyPhoneCode } from "./actions";
 
 const ERRORS: Record<string, string> = {
@@ -161,7 +162,9 @@ export default async function OwnersPage({ searchParams }: PageProps<"/owners">)
                     <select name="proof" className={field}><option>Land title</option><option>House registration</option><option>Rental business permit</option></select>
                   </label>
                   <label className="flex items-center gap-3 text-sm font-semibold sm:col-span-2"><input type="checkbox" name="room_for_two" className="size-5" /> Rooms can be shared by two students</label>
-                  <p className="rounded-2xl bg-ink-50 p-4 text-sm text-ink-700 sm:col-span-2">Uploading the document comes in the next update. An admin checks your dorm before it goes live.</p>
+                  <div className="sm:col-span-2"><UploadField bucket="proofs" name="proof_path" label="Upload the ownership document" hint="Only admins can open it, and we delete it after checking." /></div>
+                  <div className="sm:col-span-2"><UploadField bucket="dorm-photos" name="photo_path" accept="image/jpeg,image/png,image/webp" label="Dorm photo (optional)" hint="Shown on your dorm page and in search." /></div>
+                  <p className="rounded-2xl bg-ink-50 p-4 text-sm text-ink-700 sm:col-span-2">An admin checks your dorm before it goes live.</p>
                   <button className="h-12 rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700 sm:col-span-2 sm:w-fit sm:px-10">Send for review</button>
                 </form>
               )}

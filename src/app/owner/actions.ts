@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient, hasSupabase } from "@/lib/supabase/server";
+import { photoUrlFrom } from "@/lib/uploads";
 
 // The database only lets owners change their own dorm, and never its status or badges.
 async function ownerClient() {
@@ -66,4 +67,14 @@ export async function replyToReview(formData: FormData) {
   revalidatePath("/owner");
   revalidatePath(`/dorms/${dorm}`);
   redirect(`/owner?saved=reply#d-${dorm}`);
+}
+
+export async function updatePhoto(formData: FormData) {
+  const id = idOf(formData);
+  const { sb, uid } = await ownerClient();
+  const url = photoUrlFrom(sb, uid, String(formData.get("photo_path") ?? ""));
+  if (url) await sb.from("dorms").update({ photo_url: url }).eq("id", id).eq("owner_id", uid);
+  revalidatePath("/owner");
+  revalidatePath(`/dorms/${id}`);
+  redirect(`/owner?saved=${url ? "photo" : "nophoto"}#d-${id}`);
 }
