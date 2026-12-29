@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageHero } from "@/components/PageHero";
 import { SubmitButton } from "@/components/SubmitButton";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser, getDorm, demoMode } from "@/lib/data";
@@ -57,10 +58,11 @@ export default async function ReviewPage({ params, searchParams }: PageProps<"/d
   const err = typeof sp.error === "string" ? ERRORS[sp.error] : null;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <p className="text-sm text-ink-600"><Link href={`/dorms/${id}`} className="underline underline-offset-2">{d.name}</Link> / Write a review</p>
-      <h1 className="mt-2 text-3xl font-bold">Review {d.name}</h1>
-      <p className="mt-1 text-ink-600">Your name is never shown. Owners can reply but cannot delete your review.</p>
+<>
+    <PageHero narrow crumb={<><Link href={`/dorms/${id}`} className="underline underline-offset-2">{d.name}</Link> / Write a review</>} title={`Review ${d.name}`}>
+      Your name is never shown. Owners can reply but cannot delete your review.
+    </PageHero>
+    <div className="mx-auto max-w-3xl px-4 pb-10 pt-2 sm:px-6">
 
       {err && <p className="mt-6 rounded-2xl bg-alert-50 p-4 text-sm text-alert-700">{err}</p>}
 
@@ -153,5 +155,6 @@ export default async function ReviewPage({ params, searchParams }: PageProps<"/d
         </form>
       )}
     </div>
+    </>
   );
 }

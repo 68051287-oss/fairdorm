@@ -27,6 +27,13 @@ export default async function Home() {
             <h1 className="text-[2.6rem] font-bold leading-[1.05] tracking-tight md:text-6xl">Know the real rent<br />before you sign.</h1>
             <p className="max-w-lg text-lg text-ink-700">What tenants actually paid each month, reviews owners can&apos;t delete, and rooms confirmed free this week.</p>
             <form action="/dorms" className="fd-hero-card flex min-w-0 flex-col gap-4 rounded-3xl bg-white p-5 shadow-xl ring-1 ring-ink-100">
+              <label className="flex flex-col gap-1.5 text-sm font-semibold">Dorm name or area <span className="sr-only">(optional)</span>
+                <span className="flex h-12 items-center gap-2 rounded-xl border border-ink-300 px-3 font-normal">
+                  <Icon name="search" size={18} className="shrink-0 text-ink-500" />
+                  <input name="q" type="search" list="home-dorm-names" placeholder="Optional, e.g. Chalong Krung" className="w-full min-w-0 outline-none" />
+                </span>
+                <datalist id="home-dorm-names">{all.map((d) => <option key={d.id} value={d.name} />)}</datalist>
+              </label>
               <div className="grid gap-3 sm:grid-cols-[1fr_1fr]">
                 <label className="flex flex-col gap-1.5 text-sm font-semibold">University
                   <select name="university" defaultValue="kmitl" className="h-12 w-full min-w-0 rounded-xl border border-ink-300 bg-white px-3 font-normal">

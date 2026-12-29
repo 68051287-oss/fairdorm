@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageHero } from "@/components/PageHero";
 import { SubmitButton } from "@/components/SubmitButton";
 import { redirect } from "next/navigation";
 import { getAdminData, getCurrentUser, getDemoTools, demoMode } from "@/lib/data";
@@ -50,18 +51,17 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const [{ queue, flags, tariffs, counts }, demoTools, recent, leaseDorms] = await Promise.all([getAdminData(), getDemoTools(), recentP, leaseP]);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-bold">Admin</h1>
-          <p className="text-ink-600">{demoMode ? "Demo mode preview · buttons are off" : `Signed in as ${user?.email}`}</p>
-        </div>
-        <div className="grid grid-cols-3 gap-3">
-          {[["Dorms", counts.dorms], ["Reviews", counts.reviews], ["Tenant bills", counts.reports]].map(([k, v]) => (
-            <div key={k} className="rounded-2xl bg-ink-50 px-5 py-3"><div className="text-xs text-ink-600">{k}</div><div className="text-2xl font-bold">{v}</div></div>
-          ))}
-        </div>
+<>
+    <PageHero title="Admin" right={
+      <div className="grid grid-cols-3 gap-3">
+        {[["Dorms", counts.dorms], ["Reviews", counts.reviews], ["Tenant bills", counts.reports]].map(([k, v]) => (
+          <div key={k} className="rounded-2xl bg-white px-5 py-3 shadow-sm ring-1 ring-ink-100"><div className="text-xs text-ink-600">{k}</div><div className="text-2xl font-bold tabular-nums">{v}</div></div>
+        ))}
       </div>
+    }>
+      {demoMode ? "Demo mode preview · buttons are off" : `Signed in as ${user?.email}`}
+    </PageHero>
+    <div className="mx-auto max-w-6xl px-4 pb-10 pt-2 sm:px-6">
 
       {done && (
         <p role="status" className="sticky top-3 z-10 mt-6 flex items-center gap-2 rounded-2xl bg-ok-50 p-4 text-sm font-semibold text-ok-700 shadow-sm ring-1 ring-ok-600">
@@ -190,5 +190,6 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         </div>
       </section>
     </div>
+    </>
   );
 }

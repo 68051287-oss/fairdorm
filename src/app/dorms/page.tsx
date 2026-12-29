@@ -5,11 +5,13 @@ import { baht, vacancyStatus } from "@/lib/labels";
 import { Badge, Stars } from "@/components/Badge";
 import { PhotoBox } from "@/components/DormCard";
 import { Icon } from "@/components/Icon";
+import { PageHero } from "@/components/PageHero";
 
 export default async function DormsPage({ searchParams }: PageProps<"/dorms">) {
   const sp = await searchParams;
   const one = (k: string) => (Array.isArray(sp[k]) ? sp[k]![0] : (sp[k] as string | undefined));
   const f: DormFilters = {
+    q: one("q")?.slice(0, 60) ?? "",
     university: one("university") ?? "kmitl",
     maxBudget: Number(one("budget")?.replace(/[^0-9]/g, "")) || undefined,
     vacancy: one("vacancy") === "1",
@@ -18,20 +20,33 @@ export default async function DormsPage({ searchParams }: PageProps<"/dorms">) {
     phone: one("phone") === "1",
     sort: (one("sort") as DormFilters["sort"]) ?? "real",
   };
-  const [unis, dorms] = await Promise.all([getUniversities(), searchDorms(f)]);
+  const [unis, dorms, all] = await Promise.all([getUniversities(), searchDorms(f), searchDorms({ university: f.university })]);
   const uni = unis.find((u) => u.id === f.university);
+  const norm = (x: string) => x.toLowerCase().replace(/\s+/g, "");
+  const nameMatches = f.q ? all.filter((d) => norm(`${d.name} ${d.address ?? ""}`).includes(norm(f.q!))).length : 0;
   const chk = (name: string, label: string, on?: boolean) => (
     <label className="flex items-center gap-2.5 text-[15px]"><input type="checkbox" name={name} value="1" defaultChecked={on} className="size-5 accent-brand-600" />{label}</label>
   );
 
   return (
+    <>
+    <PageHero
+      crumb={<><Link href="/" className="underline underline-offset-2">Home</Link> / Dorms</>}
+      title={`Dorms near ${uni?.short_name ?? "campus"}`}
+      right={
+        <div className="flex w-[min(100vw-2rem,460px)] items-center gap-2 rounded-full bg-white p-1.5 pl-4 shadow-lg ring-1 ring-ink-100 focus-within:ring-2 focus-within:ring-brand-600">
+          <Icon name="search" size={18} className="shrink-0 text-ink-500" />
+          <input form="dorm-filters" name="q" type="search" list="dorm-names" defaultValue={f.q} placeholder="Search a dorm name or area" aria-label="Search a dorm name or area" className="h-10 min-w-0 flex-1 bg-transparent outline-none focus-visible:outline-none" />
+          <datalist id="dorm-names">{all.map((d) => <option key={d.id} value={d.name} />)}</datalist>
+          <button form="dorm-filters" className="h-10 shrink-0 rounded-full bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700">Search</button>
+        </div>
+      }
+    >
+      {dorms.length} {dorms.length === 1 ? "dorm" : "dorms"}{f.q ? <> matching “{f.q}”</> : null} · {dorms.some((d) => d.source_note) ? "sample data and public listings" : "sample data"}
+    </PageHero>
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <p className="text-sm text-ink-600"><Link href="/" className="underline underline-offset-2">Home</Link> / Dorms</p>
-      <h1 className="mt-2 text-3xl font-bold">Dorms near {uni?.short_name ?? "campus"}</h1>
-      <p className="text-ink-600">{dorms.length} dorms · {dorms.some((d) => d.source_note) ? "sample data and public listings" : "sample data"}</p>
-
       <div className="mt-6 grid gap-8 lg:grid-cols-[300px_1fr]">
-        <FilterForm action="/dorms" className="flex h-fit flex-col gap-4 rounded-3xl p-5 ring-1 ring-ink-200">
+        <FilterForm id="dorm-filters" action="/dorms" className="flex h-fit flex-col gap-4 rounded-3xl p-5 ring-1 ring-ink-200">
           <input type="hidden" name="university" value={f.university} />
           <b>Filters</b>
           <label className="flex flex-col gap-1.5 text-sm font-semibold">Budget per month
@@ -57,7 +72,7 @@ export default async function DormsPage({ searchParams }: PageProps<"/dorms">) {
 
         <div className="fd-stagger flex flex-col gap-4">
           {dorms.length === 0 && (
-            <div className="rounded-3xl bg-ink-50 p-8 text-center"><b>No dorms match these filters.</b><p className="text-ink-600">Try a higher budget or clear a filter.</p></div>
+            <div className="rounded-3xl bg-ink-50 p-8 text-center">{f.q && nameMatches > 0 ? <><b>{nameMatches} {nameMatches === 1 ? "dorm matches" : "dorms match"} “{f.q}”, but not your filters.</b><p className="text-ink-600"><Link href={`/dorms?university=${f.university}&q=${encodeURIComponent(f.q)}`} className="font-semibold text-brand-700 underline">Show {nameMatches === 1 ? "it" : "them"} without filters</Link></p></> : f.q ? <><b>No dorm matches “{f.q}”.</b><p className="text-ink-600">Check the spelling, try part of the name, or <Link href={`/dorms?university=${f.university}`} className="font-semibold text-brand-700 underline">see all dorms</Link>.</p></> : <><b>No dorms match these filters.</b><p className="text-ink-600">Try a higher budget or clear a filter.</p></>}</div>
           )}
           {dorms.map((d) => {
             const v = vacancyStatus(d);
@@ -86,5 +101,6 @@ export default async function DormsPage({ searchParams }: PageProps<"/dorms">) {
         </div>
       </div>
     </div>
+    </>
   );
 }

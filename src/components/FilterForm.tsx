@@ -4,7 +4,7 @@ import { useRef } from "react";
 
 // Filters apply as soon as you change them: taps on options right away,
 // typed numbers after a short pause. The button still works too.
-export function FilterForm({ action, className, children }: { action: string; className?: string; children: React.ReactNode }) {
+export function FilterForm({ action, className, children, id }: { action: string; className?: string; children: React.ReactNode; id?: string }) {
   const ref = useRef<HTMLFormElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -16,7 +16,7 @@ export function FilterForm({ action, className, children }: { action: string; cl
   }
 
   return (
-    <Form ref={ref} action={action} onChange={onChange} className={className}>
+    <Form ref={ref} id={id} action={action} onChange={onChange} className={className}>
       {children}
     </Form>
   );

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageHero } from "@/components/PageHero";
 import { SubmitButton } from "@/components/SubmitButton";
 import { redirect } from "next/navigation";
 import { getCurrentUser, demoMode, searchDorms, getDemoTools, getMyTenantDorms } from "@/lib/data";
@@ -30,27 +31,22 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   const [dorms, [demoTools, tenantDorms]] = await Promise.all([dormsP, extrasP]);
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">Your account</h1>
-          <p className="text-ink-600">{user ? <>{user.name} · {user.email}</> : "Demo mode: not signed in"}</p>
-          {user && <div className="mt-2 flex flex-wrap gap-2">{user.role === "admin" ? (
-            <Badge small kind="info" icon="shield">Admin</Badge>
-          ) : user.role === "owner" ? (
-            <Badge small kind="info" icon="home">Dorm owner</Badge>
-          ) : user.role === "tenant" ? (
-            <Badge small>Verified tenant</Badge>
-          ) : user.studentVerified ? (
-            <Badge small>Verified student</Badge>
-          ) : (
-            <Badge small soft kind="amb">Student not verified</Badge>
-          )}{user.role === "owner" && <Link href="/owner" className="text-sm font-semibold text-brand-700 underline underline-offset-2">Owner dashboard</Link>}</div>}
-        </div>
-        {user && (
-          <form action="/auth/signout" method="post"><SubmitButton pendingText="Logging out…" className="h-11 rounded-full px-5 font-semibold ring-1 ring-ink-300 hover:bg-ink-50">Log out</SubmitButton></form>
-        )}
-      </div>
+<>
+    <PageHero narrow title="Your account" right={user ? <form action="/auth/signout" method="post"><SubmitButton pendingText="Logging out…" className="h-11 rounded-full bg-white px-5 font-semibold ring-1 ring-ink-300 hover:bg-ink-50">Log out</SubmitButton></form> : null}>
+      <p>{user ? <>{user.name} · {user.email}</> : "Demo mode: not signed in"}</p>
+      {user && <div className="mt-3 flex flex-wrap items-center gap-2">{user.role === "admin" ? (
+        <Badge small kind="info" icon="shield">Admin</Badge>
+      ) : user.role === "owner" ? (
+        <Badge small kind="info" icon="home">Dorm owner</Badge>
+      ) : user.role === "tenant" ? (
+        <Badge small>Verified tenant</Badge>
+      ) : user.studentVerified ? (
+        <Badge small>Verified student</Badge>
+      ) : (
+        <Badge small soft kind="amb">Student not verified</Badge>
+      )}{user.role === "owner" && <Link href="/owner" className="text-sm font-semibold text-brand-700 underline underline-offset-2">Owner dashboard</Link>}</div>}
+    </PageHero>
+    <div className="mx-auto max-w-4xl px-4 pb-10 pt-2 sm:px-6">
 
       {tenantDorms.length > 0 && (
         <section className="mt-8 rounded-3xl bg-ok-50 p-6">
@@ -132,5 +128,6 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
         </section>
       )}
     </div>
+    </>
   );
 }

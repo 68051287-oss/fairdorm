@@ -5,6 +5,7 @@ import { getCurrentUser, getFaculties, getMyTenantDorms, demoMode } from "@/lib/
 import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/Badge";
 import { Icon } from "@/components/Icon";
+import { PageHero } from "@/components/PageHero";
 import { baht } from "@/lib/labels";
 import { answerRequest, askToConnect, closeRoommatePost, createRoommatePost } from "./actions";
 
@@ -87,14 +88,11 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
   const connected = conns.filter((c) => c.status === "accepted");
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">Find a roommate</h1>
-          <p className="mt-1 max-w-2xl text-ink-600">Split a room for two and pay half. Everyone here is a verified KMITL student. You chat and see each other’s LINE ID only after both of you accept.</p>
-        </div>
-        {user?.studentVerified && <a href="#post" className="inline-flex h-12 items-center gap-2 rounded-full bg-brand-600 px-6 font-semibold text-white hover:bg-brand-700">Post my profile</a>}
-      </div>
+    <>
+    <PageHero title="Find a roommate" right={user?.studentVerified ? <a href="#post" className="inline-flex h-12 items-center gap-2 rounded-full bg-brand-600 px-6 font-semibold text-white hover:bg-brand-700">Post my profile</a> : null}>
+      Split a room for two and pay half. Everyone here is a verified KMITL student. You chat and see each other’s LINE ID only after both of you accept.
+    </PageHero>
+    <div className="mx-auto max-w-6xl px-4 pb-10 pt-2 sm:px-6">
 
       {!user ? (
         <div className="mt-8 rounded-3xl bg-brand-50 p-8 text-center">
@@ -199,9 +197,14 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
                         </div>
                       </div>
                       {room && (
-                        <Link href={p.dorm_id ? `/dorms/${p.dorm_id}` : "#"} className="flex items-center gap-2 rounded-2xl bg-brand-50 px-4 py-3 text-sm text-brand-800 hover:underline">
-                          <Icon name="home" size={16} className="shrink-0" />
-                          <span className="min-w-0 truncate"><b>Has a room</b> at {p.dorm_name ?? "a verified dorm"}{p.room_rent ? ` · ${baht(p.room_rent)} for the room` : ""}</span>
+                        <Link href={p.dorm_id ? `/dorms/${p.dorm_id}` : "#"} className="flex flex-col gap-2 rounded-2xl bg-brand-50 px-4 py-3 text-sm text-brand-800 hover:bg-brand-100">
+                          <span className="flex min-w-0 items-center gap-2"><Icon name="home" size={16} className="shrink-0" /><span className="min-w-0 truncate"><b>Has a room</b> at {p.dorm_name ?? "a verified dorm"}</span></span>
+                          {p.room_rent ? (
+                            <span className="flex overflow-hidden rounded-lg text-xs font-semibold" aria-label={`${baht(p.room_rent)} a month, split into two halves of ${baht(Math.round(p.room_rent / 2))}`}>
+                              <span className="fd-split-a flex-1 bg-brand-600 px-2 py-1.5 text-white">{p.display_name} · {baht(Math.round(p.room_rent / 2))}</span>
+                              <span className="fd-split-b flex-1 border-l-2 border-dashed border-white bg-white px-2 py-1.5 text-brand-700 ring-1 ring-inset ring-brand-200">You · {baht(Math.round(p.room_rent / 2))}</span>
+                            </span>
+                          ) : null}
                         </Link>
                       )}
                       <div className="flex flex-col gap-2">
@@ -312,5 +315,6 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
         </>
       )}
     </div>
+    </>
   );
 }

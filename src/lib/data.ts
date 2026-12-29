@@ -7,7 +7,7 @@ import type { CostSummary, Dorm, DormListItem, ReachFlag, Review, Tariff, Univer
 
 export const demoMode = !hasSupabase;
 
-export type DormFilters = { university?: string; maxBudget?: number; vacancy?: boolean; atCost?: boolean; roomForTwo?: boolean; phone?: boolean; sort?: "real" | "distance" | "rating" };
+export type DormFilters = { q?: string; university?: string; maxBudget?: number; vacancy?: boolean; atCost?: boolean; roomForTwo?: boolean; phone?: boolean; sort?: "real" | "distance" | "rating" };
 
 export const getUniversities = cache(async (): Promise<University[]> => {
   if (demoMode) return demo.demoUniversities;
@@ -50,6 +50,12 @@ export async function searchDorms(f: DormFilters): Promise<DormListItem[]> {
   if (f.atCost) items = items.filter((d) => d.utility_cost_per_unit != null && (d.cost?.elec_rate ?? d.advertised_elec_rate ?? 99) <= Number(d.utility_cost_per_unit) + 0.005);
   if (f.roomForTwo) items = items.filter((d) => d.room_for_two);
   if (f.phone) items = items.filter((d) => d.phone_verified);
+  // name or area search, ignoring case and spaces
+  const norm = (x: string) => x.toLowerCase().replace(/\s+/g, "");
+  if (f.q?.trim()) {
+    const q = norm(f.q);
+    items = items.filter((d) => norm(`${d.name} ${d.address ?? ""}`).includes(q));
+  }
   const key = f.sort ?? "real";
   // Dorms with 3+ "can't reach the owner" reports in 30 days go to the bottom until the owner verifies again
   items.sort((a, b) =>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageHero } from "@/components/PageHero";
 import { SubmitButton } from "@/components/SubmitButton";
 import { redirect } from "next/navigation";
 import { getCurrentUser, demoMode } from "@/lib/data";
@@ -29,14 +30,11 @@ export default async function OwnerDashboard({ searchParams }: PageProps<"/owner
   const reviews = (rv ?? []) as Review[];
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-bold">Owner dashboard</h1>
-          <p className="text-ink-600">{user.name} · {dorms.length} {dorms.length === 1 ? "dorm" : "dorms"}</p>
-        </div>
-        <Link href="/owners#start" className="inline-flex h-11 items-center rounded-full px-5 font-semibold text-brand-700 ring-1 ring-brand-600 hover:bg-brand-50">Add another dorm</Link>
-      </div>
+<>
+    <PageHero title="Owner dashboard" right={<Link href="/owners#start" className="inline-flex h-11 items-center rounded-full bg-white px-5 font-semibold text-brand-700 ring-1 ring-brand-600 hover:bg-brand-50">Add another dorm</Link>}>
+      {user.name} · {dorms.length} {dorms.length === 1 ? "dorm" : "dorms"}
+    </PageHero>
+    <div className="mx-auto max-w-5xl px-4 pb-10 pt-2 sm:px-6">
 
       {sp.submitted === "1" && <p role="status" className="mt-6 rounded-2xl bg-ok-50 p-4 text-sm text-ok-700">Sent. An admin will check your documents, then your dorm goes live.</p>}
       {typeof sp.saved === "string" && SAVED[sp.saved] && <p role="status" className="mt-6 rounded-2xl bg-ok-50 p-4 text-sm text-ok-700">{SAVED[sp.saved]}</p>}
@@ -157,5 +155,6 @@ export default async function OwnerDashboard({ searchParams }: PageProps<"/owner
         })}
       </div>
     </div>
+    </>
   );
 }

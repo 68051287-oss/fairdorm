@@ -66,6 +66,10 @@ input, select, textarea { font-size: 16px; }
 }
 .fd-line-cell { animation: fd-print 0.3s ease-out both; animation-delay: calc(0.45s + var(--i, 0) * 0.13s); }
 .fd-stamp { animation: fd-stamp 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) 1.35s both; }
+/* a shared room: the bar splits into two halves */
+@keyframes fd-split { from { flex-grow: 2; } to { flex-grow: 1; } }
+.fd-split-a { animation: fd-split 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both; }
+
 /* "How it works": the dashed route draws from step 1 to step 4 */
 .fd-route { transform-origin: left; animation: fd-draw 1s ease-out 0.3s both; }
 

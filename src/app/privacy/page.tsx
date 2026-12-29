@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHero } from "@/components/PageHero";
 
 export const metadata: Metadata = { title: "Privacy and terms · FairDorm" };
 
@@ -36,9 +37,9 @@ const sections: [string, string[]][] = [
 
 export default function PrivacyPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-      <h1 className="text-3xl font-bold">Privacy and terms</h1>
-      <p className="mt-2 text-ink-600">Last updated 27 December 2026</p>
+<>
+    <PageHero narrow title="Privacy and terms">Last updated 27 December 2026</PageHero>
+    <div className="mx-auto max-w-3xl px-4 pb-12 pt-2 sm:px-6">
       <div className="mt-8 flex flex-col gap-8">
         {sections.map(([title, items]) => (
           <section key={title}>
@@ -50,5 +51,6 @@ export default function PrivacyPage() {
         ))}
       </div>
     </div>
+    </>
   );
 }

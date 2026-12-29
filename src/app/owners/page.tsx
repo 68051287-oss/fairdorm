@@ -3,6 +3,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { getCurrentUser, demoMode } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { Icon } from "@/components/Icon";
+import { StreetMap } from "@/components/StreetMap";
 import { UploadField } from "@/components/UploadField";
 import { requestPhoneCode, submitDorm, verifyPhoneCode } from "./actions";
 
@@ -48,9 +49,10 @@ export default async function OwnersPage({ searchParams }: PageProps<"/owners">)
 
   return (
     <div>
-      <section className="bg-brand-50">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:items-center">
-          <div>
+      <section className="relative overflow-hidden bg-brand-50">
+        <div className="opacity-70"><StreetMap /></div>
+        <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:items-center">
+          <div className="fd-hero-text">
             <span className="rounded-full bg-white px-3 py-1 text-sm font-semibold text-brand-800">For dorm owners</span>
             <h1 className="mt-4 text-4xl font-bold leading-tight sm:text-5xl">List your dorm for free. Get students who trust you.</h1>
             <p className="mt-4 text-lg text-ink-700">Verified owners get a badge, show up when students filter by &quot;phone verified&quot;, and can reply to every review.</p>
