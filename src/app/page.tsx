@@ -4,7 +4,7 @@ import { ReceiptCard } from "@/components/ReceiptCard";
 import { heroPhoto } from "@/lib/photos";
 import { DormCard } from "@/components/DormCard";
 import { Icon } from "@/components/Icon";
-import { initLang, t } from "@/lib/i18n";
+import { initLang, lang, t } from "@/lib/i18n";
 
 const WHY = [
   { icon: "bolt", title: "Real costs, not just ads", text: "See what tenants actually paid each month next to the owner's price, and whether electricity is charged at the utility's cost." },
@@ -91,7 +91,7 @@ export default async function Home() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="flex flex-col items-center gap-3 text-center">
             <span className="fd-eyebrow">{t("Vacancy confirmed in the last 7 days")}</span>
-            <h2 className="text-3xl uppercase tracking-wide md:text-4xl"><b className="font-semibold">{t("Rooms")}</b> <span className="font-light">{t("near KMITL")}</span></h2>
+            <h2 className="text-3xl uppercase tracking-wide md:text-4xl"><b className="font-semibold">{t("Rooms")}</b>{lang() === "th" ? "" : " "}<span className="font-light">{t("near KMITL")}</span></h2>
             <span className="fd-rule fd-rule-c fd-rule-mid" aria-hidden="true" />
           </div>
           <div className="fd-stagger mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -107,7 +107,7 @@ export default async function Home() {
       <section id="how" className="mx-auto max-w-6xl scroll-mt-8 px-4 py-20 sm:px-6">
         <div className="flex flex-col items-center gap-3 text-center">
           <span className="fd-eyebrow">{t("From search to move-in")}</span>
-          <h2 className="text-3xl uppercase tracking-wide md:text-4xl"><b className="font-semibold">{t("How")}</b> <span className="font-light">{t("it works")}</span></h2>
+          <h2 className="text-3xl uppercase tracking-wide md:text-4xl"><b className="font-semibold">{t("How")}</b>{lang() === "th" ? "" : " "}<span className="font-light">{t("it works")}</span></h2>
           <span className="fd-rule fd-rule-c fd-rule-mid" aria-hidden="true" />
         </div>
         <div className="relative mt-12">
