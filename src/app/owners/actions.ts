@@ -45,7 +45,10 @@ export async function submitDorm(formData: FormData) {
   const rentMin = int(formData.get("rent_min"), 500, 100000);
   if (!name || !rentMin) redirect("/owners?verified=1&error=dorm#start");
 
-  const travel = String(formData.get("walk_min") ?? "") ? [{ place: "KMITL front gate", time: `${int(formData.get("walk_min"), 0, 120)} min walk` }] : [];
+  // Walking time from distance, at about 80 m a minute
+  const distance = int(formData.get("distance_m"), 0, 20000);
+  const walk = distance != null ? Math.max(1, Math.round(distance / 80)) : null;
+  const travel = walk != null ? [{ place: "KMITL front gate", time: `${walk} min walk` }] : [];
   const photos = photoUrlsFrom(sb, uid, formData.getAll("photo_path"));
   const proofs = ownPaths(uid, formData.getAll("proof_path"));
   const { data: dorm, error } = await sb
@@ -55,16 +58,16 @@ export async function submitDorm(formData: FormData) {
       owner_id: uid,
       name,
       address: String(formData.get("address") ?? "").slice(0, 160) || null,
-      distance_m: int(formData.get("distance_m"), 0, 20000),
-      walk_min: int(formData.get("walk_min"), 0, 120),
+      distance_m: distance,
+      walk_min: walk,
       rent_min: rentMin,
       rent_max: int(formData.get("rent_max"), 500, 100000),
       room_for_two: formData.get("room_for_two") === "on",
       advertised_elec_rate: rate(formData.get("elec_rate"), 50),
       advertised_water_rate: rate(formData.get("water_rate"), 200),
       advertised_other_fees: int(formData.get("other_fees"), 0, 20000) ?? 0,
-      rooms_available: int(formData.get("rooms_available"), 0, 1000) ?? 0,
-      vacancy_confirmed_at: new Date().toISOString(),
+      rooms_available: 0,
+      vacancy_confirmed_at: null,
       units_total: int(formData.get("units_total"), 1, 5000),
       licensed_dormitory: formData.get("licensed") === "yes",
       utility_cost_per_unit: rate(formData.get("utility_cost"), 50),
@@ -83,7 +86,7 @@ export async function submitDorm(formData: FormData) {
     status: "pending",
     checks: { phone: true, documents: null, pin: null },
     proof_path: proofs[0] ?? null,
-    note: `New dorm: ${name}. Documents: ${String(formData.get("proof") ?? "Land title or house registration").slice(0, 60)}`,
+    note: `New dorm: ${name}. ${proofs.length} ${proofs.length === 1 ? "document" : "documents"} uploaded`,
   };
   const { error: vErr } = await sb.from("verifications").insert({ ...row, proof_paths: proofs });
   if (vErr) await sb.from("verifications").insert(row); // database not updated to update-5 yet

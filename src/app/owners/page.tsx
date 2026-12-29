@@ -126,25 +126,23 @@ export default async function OwnersPage({ searchParams }: PageProps<"/owners">)
                   <label className="flex flex-col gap-1.5 text-sm font-semibold sm:col-span-2">Address
                     <input name="address" maxLength={160} placeholder="Soi, road, district" className={field} />
                   </label>
-                  <label className="flex flex-col gap-1.5 text-sm font-semibold">Distance to campus (m)
-                    <input name="distance_m" type="number" min={0} className={field} />
-                  </label>
-                  <label className="flex flex-col gap-1.5 text-sm font-semibold">Walk to front gate (min)
-                    <input name="walk_min" type="number" min={0} className={field} />
+                  <label className="flex flex-col gap-1.5 text-sm font-semibold sm:col-span-2">Distance to campus (m)
+                    <input name="distance_m" type="number" min={0} placeholder="e.g. 650" className={field} />
+                    <span className="text-xs font-normal text-ink-600">We work out the walking time from this.</span>
                   </label>
                   <label className="flex flex-col gap-1.5 text-sm font-semibold">Lowest rent (฿ / month)
                     <input name="rent_min" type="number" required min={500} className={field} />
                   </label>
-                  <label className="flex flex-col gap-1.5 text-sm font-semibold">Highest rent (฿ / month)
+                  <label className="flex flex-col gap-1.5 text-sm font-semibold"><span>Highest rent (฿ / month) <span className="font-normal text-ink-500">· optional</span></span>
                     <input name="rent_max" type="number" min={500} className={field} />
                   </label>
                   <label className="flex flex-col gap-1.5 text-sm font-semibold">Electricity you charge (฿ / unit)
                     <input name="elec_rate" type="number" step="0.01" min={0} className={field} />
                   </label>
-                  <label className="flex flex-col gap-1.5 text-sm font-semibold">Water you charge (฿ / unit)
+                  <label className="flex flex-col gap-1.5 text-sm font-semibold"><span>Water you charge (฿ / unit) <span className="font-normal text-ink-500">· optional</span></span>
                     <input name="water_rate" type="number" step="0.01" min={0} className={field} />
                   </label>
-                  <label className="flex flex-col gap-1.5 text-sm font-semibold">Your own electricity bill (฿ / unit)
+                  <label className="flex flex-col gap-1.5 text-sm font-semibold"><span>Your own electricity bill (฿ / unit) <span className="font-normal text-ink-500">· optional</span></span>
                     <input name="utility_cost" type="number" step="0.01" min={0} placeholder="From your MEA bill" className={field} />
                   </label>
                   <label className="flex flex-col gap-1.5 text-sm font-semibold">Other fees (฿ / month)
@@ -153,19 +151,13 @@ export default async function OwnersPage({ searchParams }: PageProps<"/owners">)
                   <label className="flex flex-col gap-1.5 text-sm font-semibold">Rooms in the building
                     <input name="units_total" type="number" min={1} className={field} />
                   </label>
-                  <label className="flex flex-col gap-1.5 text-sm font-semibold">Rooms free now
-                    <input name="rooms_available" type="number" min={0} defaultValue={0} className={field} />
-                  </label>
                   <label className="flex flex-col gap-1.5 text-sm font-semibold">Licensed dormitory (Dormitory Act)?
                     <select name="licensed" className={field} defaultValue="no"><option value="no">No, apartment or room rental</option><option value="yes">Yes, licensed dormitory</option></select>
                   </label>
-                  <label className="flex flex-col gap-1.5 text-sm font-semibold">Ownership document
-                    <select name="proof" className={field}><option>Land title</option><option>House registration</option><option>Rental business permit</option></select>
-                  </label>
                   <label className="flex items-center gap-3 text-sm font-semibold sm:col-span-2"><input type="checkbox" name="room_for_two" className="size-5" /> Rooms can be shared by two students</label>
-                  <div className="sm:col-span-2"><UploadField bucket="proofs" name="proof_path" label="Upload ownership documents" hint="Only admins can open it, and we delete it after checking." /></div>
+                  <div className="sm:col-span-2"><UploadField bucket="proofs" name="proof_path" label="Upload ownership documents" hint="A land title, house registration or rental business permit. Only admins can open them, and we delete them after checking." /></div>
                   <div className="sm:col-span-2"><UploadField bucket="dorm-photos" name="photo_path" accept="image/jpeg,image/png,image/webp" max={8} label="Dorm photos (optional)" hint="The first photo is shown in search. Add the outside, a room and the bathroom." /></div>
-                  <p className="rounded-2xl bg-ink-50 p-4 text-sm text-ink-700 sm:col-span-2">An admin checks your dorm before it goes live.</p>
+                  <p className="rounded-2xl bg-ink-50 p-4 text-sm text-ink-700 sm:col-span-2">An admin checks your dorm before it goes live. After that, confirm which rooms are free in your dashboard.</p>
                   <SubmitButton pendingText="Sending…" className="h-12 rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700 sm:col-span-2 sm:w-fit sm:px-10">Send for review</SubmitButton>
                 </form>
               )}
