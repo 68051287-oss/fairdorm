@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { getUniversities, searchDorms } from "@/lib/data";
+import { getTariffs, getUniversities, latestTariff, searchDorms } from "@/lib/data";
+import { ReceiptCard } from "@/components/ReceiptCard";
+import { StreetMap } from "@/components/StreetMap";
 import { DormCard } from "@/components/DormCard";
 import { Icon } from "@/components/Icon";
 
@@ -11,41 +13,39 @@ const WHY = [
 const STEPS = ["Pick your campus and budget", "Compare real monthly costs and reviews", "Call a phone-verified owner", "After you move in, verify your stay and review"];
 
 export default async function Home() {
-  const [unis, dorms] = await Promise.all([getUniversities(), searchDorms({ university: "kmitl", vacancy: true })]);
+  const [unis, dorms, all, tariffs] = await Promise.all([getUniversities(), searchDorms({ university: "kmitl", vacancy: true }), searchDorms({ university: "kmitl" }), getTariffs()]);
+  // the receipt shows a dorm with the most tenant bills
+  const receiptDorm = [...all].filter((d) => d.cost && d.cost.reports > 0).sort((a, b) => (b.cost!.reports - a.cost!.reports) || ((b.cost!.total - b.rent_min) - (a.cost!.total - a.rent_min)))[0];
+  const elecTariff = latestTariff(tariffs, "MEA", "electricity");
   return (
     <>
-      <section className="bg-brand-50">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.1fr_1fr] md:py-16">
-          <div className="fd-hero-text flex flex-col gap-5">
-            <span className="w-fit rounded-full bg-white px-3 py-1 text-sm font-semibold text-brand-700 ring-1 ring-brand-200">For university students</span>
-            <h1 className="text-4xl font-bold leading-tight tracking-tight md:text-5xl">Find a fair dorm before you sign</h1>
-            <p className="max-w-xl text-lg text-ink-700">Real monthly costs from verified tenants, reviews owners can&apos;t delete, and rooms confirmed available every week.</p>
+      <section className="relative overflow-hidden bg-brand-50">
+        <StreetMap />
+        <div className="relative mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-12 px-4 py-12 sm:px-6 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:py-16">
+          <div className="fd-hero-text flex min-w-0 flex-col gap-6">
+            <span className="w-fit rounded-full bg-white px-3 py-1 text-sm font-semibold text-brand-700 ring-1 ring-brand-200">For university students · pilot at KMITL</span>
+            <h1 className="text-[2.6rem] font-bold leading-[1.05] tracking-tight md:text-6xl">Know the real rent<br />before you sign.</h1>
+            <p className="max-w-lg text-lg text-ink-700">What tenants actually paid each month, reviews owners can&apos;t delete, and rooms confirmed free this week.</p>
+            <form action="/dorms" className="fd-hero-card flex min-w-0 flex-col gap-4 rounded-3xl bg-white p-5 shadow-xl ring-1 ring-ink-100">
+              <div className="grid gap-3 sm:grid-cols-[1fr_1fr]">
+                <label className="flex flex-col gap-1.5 text-sm font-semibold">University
+                  <select name="university" defaultValue="kmitl" className="h-12 w-full min-w-0 rounded-xl border border-ink-300 bg-white px-3 font-normal">
+                    {unis.map((u) => <option key={u.id} value={u.id} disabled={!u.active}>{u.short_name}{u.active ? "" : " (coming soon)"}</option>)}
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1.5 text-sm font-semibold">Budget per month
+                  <span className="flex h-12 items-center rounded-xl border border-ink-300 px-3 font-normal">
+                    <input name="budget" inputMode="numeric" placeholder="e.g. 5000" className="w-full min-w-0 outline-none" aria-label="Budget per month in baht" />
+                    <span className="text-ink-500">฿</span>
+                  </span>
+                </label>
+              </div>
+              <input type="hidden" name="sort" value="real" />
+              <label className="flex items-center gap-2.5 text-[15px]"><input type="checkbox" name="vacancy" value="1" defaultChecked className="size-5 accent-brand-600" />Only rooms confirmed free this week</label>
+              <button className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700"><Icon name="search" size={18} />Search dorms</button>
+            </form>
           </div>
-          <form action="/dorms" className="fd-hero-card flex min-w-0 flex-col gap-4 rounded-3xl bg-white p-6 shadow-xl ring-1 ring-ink-100">
-            <h2 className="text-lg font-bold">Search dorms near campus</h2>
-            <label className="flex flex-col gap-1.5 text-sm font-semibold">University
-              <select name="university" defaultValue="kmitl" className="h-12 w-full min-w-0 rounded-xl border border-ink-300 bg-white px-3 font-normal">
-                {unis.map((u) => <option key={u.id} value={u.id} disabled={!u.active}>{u.short_name}{u.active ? "" : " (coming soon)"}</option>)}
-              </select>
-            </label>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="flex flex-col gap-1.5 text-sm font-semibold">Budget per month
-                <span className="flex h-12 items-center rounded-xl border border-ink-300 px-3 font-normal">
-                  <input name="budget" inputMode="numeric" placeholder="e.g. 5000" className="w-full min-w-0 outline-none" aria-label="Budget per month in baht" />
-                  <span className="text-ink-500">฿</span>
-                </span>
-              </label>
-              <label className="flex flex-col gap-1.5 text-sm font-semibold">Sort by
-                <select name="sort" defaultValue="real" className="h-12 rounded-xl border border-ink-300 bg-white px-3 font-normal">
-                  <option value="real">Lowest real cost</option>
-                  <option value="distance">Closest to campus</option>
-                  <option value="rating">Best reviewed</option>
-                </select>
-              </label>
-            </div>
-            <label className="flex items-center gap-2.5 text-[15px]"><input type="checkbox" name="vacancy" value="1" defaultChecked className="size-5 accent-brand-600" />Only rooms confirmed available this week</label>
-            <button className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700"><Icon name="search" size={18} />Search dorms</button>
-          </form>
+          {receiptDorm ? <ReceiptCard d={receiptDorm} tariff={elecTariff} /> : null}
         </div>
       </section>
 
@@ -77,14 +77,17 @@ export default async function Home() {
 
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
         <h2 className="text-2xl font-bold">How it works</h2>
-        <ol className="fd-stagger mt-6 grid gap-4 md:grid-cols-4">
-          {STEPS.map((s, i) => (
-            <li key={s} className="flex gap-3 rounded-2xl p-1">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-600 font-bold text-white">{i + 1}</span>
-              <span className="pt-1.5 text-[15px] font-medium">{s}</span>
-            </li>
-          ))}
-        </ol>
+        <div className="relative mt-8">
+          <div aria-hidden="true" className="fd-route absolute left-[18px] right-[18px] top-[17px] hidden border-t-[3px] border-dashed border-brand-200 md:block" />
+          <ol className="fd-stagger relative grid gap-5 md:grid-cols-4">
+            {STEPS.map((s, i) => (
+              <li key={s} className="flex gap-3 md:flex-col">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-600 font-bold text-white ring-4 ring-white">{i + 1}</span>
+                <span className="pt-1.5 text-[15px] font-medium md:pt-0">{s}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
         <div className="mt-12 flex flex-col items-start gap-4 rounded-3xl bg-ink-900 p-8 text-white md:flex-row md:items-center">
           <div className="flex-1">
             <h2 className="text-xl font-bold">Own a dorm near campus?</h2>

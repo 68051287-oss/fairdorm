@@ -54,6 +54,21 @@ input, select, textarea { font-size: 16px; }
 :focus-visible { outline: 3px solid var(--color-brand-200); outline-offset: 2px; }
 
 @keyframes fd-bar { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+
+/* the receipt on the home page: slides in, prints line by line, then gets stamped */
+@keyframes fd-print { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes fd-stamp { 0% { opacity: 0; transform: rotate(-10deg) scale(1.6); } 60% { opacity: 1; transform: rotate(-10deg) scale(0.94); } 100% { opacity: 1; transform: rotate(-10deg) scale(1); } }
+@keyframes fd-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.fd-receipt { animation: fd-float-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both; }
+@media (min-width: 768px) {
+  .fd-receipt { rotate: 1.5deg; transition: rotate 0.3s ease; }
+  .fd-receipt:hover { rotate: 0deg; }
+}
+.fd-line-cell { animation: fd-print 0.3s ease-out both; animation-delay: calc(0.45s + var(--i, 0) * 0.13s); }
+.fd-stamp { animation: fd-stamp 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) 1.35s both; }
+/* "How it works": the dashed route draws from step 1 to step 4 */
+.fd-route { transform-origin: left; animation: fd-draw 1s ease-out 0.3s both; }
+
 @media (prefers-reduced-motion: reduce) { .animate-pulse, [class*="fd-bar"] { animation: none; } }
 
 /* ---------- Motion: small and quick, off for people who ask for less motion ---------- */
@@ -94,4 +109,5 @@ button:active { transform: scale(0.97); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
   .fd-lift:hover, .group:hover .fd-zoom, button:active { transform: none; }
+  .fd-receipt, .fd-receipt:hover { rotate: 0deg; }
 }

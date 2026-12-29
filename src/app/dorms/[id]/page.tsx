@@ -100,6 +100,12 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
               <h2 className="text-xl font-bold">Monthly cost</h2>
               <span className="text-sm text-ink-600">{cost ? `From ${cost.reports} verified tenants' bills` : "No tenant bills yet"}</span>
             </div>
+            {cost && cost.total > d.rent_min + d.advertised_other_fees && (
+              <div role="status" className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-2xl bg-brand-50 px-5 py-4">
+                <span className="text-3xl font-bold tabular-nums text-brand-700">+{baht(cost.total - d.rent_min - d.advertised_other_fees)}</span>
+                <span className="text-[15px] text-ink-700">a month more than the advertised rent and fees, once you add the electricity, water and extra fees tenants actually paid</span>
+              </div>
+            )}
             <div className="mt-4">
               {row("", "Owner advertises", "Tenants actually paid", true)}
               {row("Rent", baht(d.rent_min), cost ? baht(cost.rent) : "—")}
