@@ -1,31 +1,44 @@
 import Link from "next/link";
 import { SubmitButton } from "@/components/SubmitButton";
 import { FilterForm } from "@/components/FilterForm";
-import { getCurrentUser, getFaculties, demoMode } from "@/lib/data";
+import { getCurrentUser, getFaculties, getMyTenantDorms, demoMode } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/Badge";
 import { Icon } from "@/components/Icon";
 import { baht } from "@/lib/labels";
-import { closeRoommatePost, createRoommatePost } from "./actions";
+import { answerRequest, askToConnect, closeRoommatePost, createRoommatePost } from "./actions";
 
 type Post = {
   id: string; display_name: string; gender: "female" | "male" | "other"; room_with: "same" | "any";
   faculty: string | null; year: number | null; budget_max: number; move_in: string | null;
   sleep: string | null; clean: string | null; about: string | null; is_sample: boolean;
+  kind?: "looking" | "has_room"; dorm_id?: string | null; room_rent?: number | null; dorm_name?: string | null; mine?: boolean;
+};
+type Conn = {
+  id: string; post_id: string; direction: "in" | "out"; status: "pending" | "accepted" | "declined";
+  other_name: string; other_gender: string | null; other_faculty: string | null; other_year: number | null;
+  other_kind: string | null; message: string | null; other_contact: string | null; created_at: string;
 };
 
 const GENDER = { female: "Woman", male: "Man", other: "Other" } as const;
 const SLEEP: Record<string, string> = { early: "Sleeps early", late: "Night owl", flexible: "Flexible bedtime" };
 const CLEAN: Record<string, string> = { very: "Very tidy", normal: "Normal tidy", relaxed: "Relaxed" };
-const ERRORS: Record<string, string> = { form: "Please fill in name, gender, budget and LINE ID.", denied: "Only verified students can post.", demo: "Demo mode: connect the database first." };
+const ERRORS: Record<string, string> = {
+  form: "Please fill in name, gender, budget and LINE ID.",
+  room: "For a room to share, choose the dorm and the room's monthly rent.",
+  denied: "Only verified students can post.",
+  room_denied: "You can only post a room at a dorm where your stay is verified.",
+  ask: "Could not send the request. The post may be closed.",
+  demo: "Demo mode: connect the database first.",
+};
 const field = "h-12 rounded-xl border border-ink-300 bg-white px-3 font-normal";
 
-function Seg({ name, value, options }: { name: string; value: string; options: [string, string][] }) {
+function Seg({ name, value, options, id }: { name: string; value: string; options: [string, string, boolean?][]; id?: string }) {
   return (
     <div className="grid rounded-2xl bg-ink-50 p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
-      {options.map(([v, t]) => (
-        <label key={v} className="cursor-pointer">
-          <input type="radio" name={name} value={v} defaultChecked={value === v} className="peer sr-only" />
+      {options.map(([v, t, off]) => (
+        <label key={v} className={off ? "cursor-not-allowed opacity-50" : "cursor-pointer"}>
+          <input type="radio" name={name} value={v} id={id ? `${id}_${v}` : undefined} defaultChecked={value === v} disabled={off} className="peer sr-only" />
           <span className="flex h-10 items-center justify-center rounded-xl px-2 text-center text-sm font-semibold text-ink-700 peer-checked:bg-white peer-checked:text-brand-800 peer-checked:shadow">{t}</span>
         </label>
       ))}
@@ -33,37 +46,52 @@ function Seg({ name, value, options }: { name: string; value: string; options: [
   );
 }
 
+const str = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
+
 export default async function RoommatesPage({ searchParams }: PageProps<"/roommates">) {
   const sp = await searchParams;
   const user = await getCurrentUser();
   const show = sp.show === "female" || sp.show === "male" ? sp.show : "all";
   const budget = Number(sp.budget) || 0;
+  const faculty = str(sp.faculty);
+  const sleep = ["early", "late", "flexible"].includes(str(sp.sleep)) ? str(sp.sleep) : "any";
+  const type = ["looking", "has_room"].includes(str(sp.type)) ? str(sp.type) : "all";
 
   let posts: Post[] = [];
-  let contacts: Record<string, string> = {};
+  let conns: Conn[] = [];
   let mine: { id: string; display_name: string }[] = [];
+  let tenantDorms: { id: string; name: string }[] = [];
   if (user) {
     const sb = await createClient();
     let q = sb.from("roommate_board").select("*").eq("university_id", "kmitl").order("created_at", { ascending: false });
     if (show !== "all") q = q.eq("gender", show);
     if (budget) q = q.lte("budget_max", budget);
-    posts = ((await q).data ?? []) as Post[];
-    if (user.studentVerified) {
-      const { data } = await sb.from("roommate_posts").select("id, contact").in("id", posts.map((p) => p.id));
-      contacts = Object.fromEntries((data ?? []).map((c) => [c.id, c.contact]));
-    }
-    const { data: own } = await sb.from("roommate_posts").select("id, display_name").eq("user_id", user.id).eq("status", "active");
+    if (faculty) q = q.eq("faculty", faculty);
+    if (sleep !== "any") q = q.eq("sleep", sleep);
+    if (type !== "all") q = q.eq("kind", type);
+    const [{ data: ps }, { data: cs }, { data: own }, td] = await Promise.all([
+      q,
+      sb.rpc("my_roommate_connections"),
+      sb.from("roommate_posts").select("id, display_name").eq("user_id", user.id).eq("status", "active"),
+      getMyTenantDorms(user.id),
+    ]);
+    posts = (ps ?? []) as Post[];
+    conns = (Array.isArray(cs) ? cs : []) as Conn[];
     mine = own ?? [];
+    tenantDorms = td;
   }
-  const faculties = user?.studentVerified ? await getFaculties("kmitl") : [];
-  const err = typeof sp.error === "string" ? ERRORS[sp.error] : null;
+  const faculties = await getFaculties("kmitl");
+  const err = ERRORS[str(sp.error)] ?? null;
+  const outByPost = new Map(conns.filter((c) => c.direction === "out").map((c) => [c.post_id, c]));
+  const incoming = conns.filter((c) => c.direction === "in" && c.status === "pending");
+  const connected = conns.filter((c) => c.status === "accepted");
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold">Find a roommate</h1>
-          <p className="mt-1 max-w-2xl text-ink-600">Split a room for two and pay half. Everyone posting here is a verified KMITL student. LINE IDs are shown only to verified students.</p>
+          <p className="mt-1 max-w-2xl text-ink-600">Split a room for two and pay half. Everyone here is a verified KMITL student. You chat and see each other’s LINE ID only after both of you accept.</p>
         </div>
         {user?.studentVerified && <a href="#post" className="inline-flex h-12 items-center gap-2 rounded-full bg-brand-600 px-6 font-semibold text-white hover:bg-brand-700">Post my profile</a>}
       </div>
@@ -75,121 +103,213 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
           <Link href="/login?next=/roommates" className="mt-5 inline-flex h-12 items-center rounded-full bg-brand-600 px-8 font-semibold text-white">{demoMode ? "Log in (needs database)" : "Log in"}</Link>
         </div>
       ) : (
-        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[300px_minmax(0,1fr)]">
-          <FilterForm action="/roommates" className="flex flex-col gap-5 rounded-3xl p-6 ring-1 ring-ink-200 lg:sticky lg:top-6">
-            <b className="text-lg">Filters</b>
-            <div className="flex flex-col gap-2 text-sm font-semibold">Show
-              <Seg name="show" value={show} options={[["all", "Everyone"], ["female", "Women"], ["male", "Men"]]} />
-            </div>
-            <label className="flex flex-col gap-1.5 text-sm font-semibold">Their budget up to (฿ / month)
-              <input type="number" name="budget" min={0} step={100} defaultValue={budget || ""} placeholder="e.g. 3500" className={field} />
-            </label>
-            <SubmitButton className="h-11 rounded-full bg-ink-900 font-semibold text-white">Apply</SubmitButton>
-            <Link href="/roommates" className="text-center text-sm text-brand-700 underline underline-offset-2">Clear filters</Link>
-            <p className="text-xs text-ink-600">No match scores. You decide who fits by reading their profile.</p>
-          </FilterForm>
-
-          <div className="flex flex-col gap-4">
-            {sp.posted === "1" && <p className="rounded-2xl bg-ok-50 p-4 text-sm text-ok-700">Your profile is posted.</p>}
-            {mine.map((m) => (
-              <form key={m.id} action={closeRoommatePost} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-50 p-4 text-sm">
-                <input type="hidden" name="id" value={m.id} />
-                <span>Your post <b>{m.display_name}</b> is live.</span>
-                <SubmitButton className="h-9 rounded-full bg-white px-4 font-semibold ring-1 ring-ink-300">Found one · close post</SubmitButton>
-              </form>
-            ))}
-            <p className="text-sm text-ink-600">{posts.length} {posts.length === 1 ? "student" : "students"} looking{show !== "all" ? ` · ${show === "female" ? "women" : "men"} only` : ""}{budget ? ` · budget up to ${baht(budget)}` : ""}</p>
-            {posts.length === 0 && <p className="rounded-2xl bg-ink-50 p-6 text-ink-700">No posts match these filters.</p>}
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
-              {posts.map((p) => (
-                <article key={p.id} className="flex flex-col gap-3 rounded-3xl p-5 ring-1 ring-ink-200">
-                  <div className="flex items-start gap-3">
-                    <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-100 text-lg font-bold text-brand-800">{p.display_name.slice(0, 1).toUpperCase()}</span>
+        <>
+          {(incoming.length > 0 || connected.length > 0 || sp.asked === "1" || sp.declined === "1" || sp.error === "ask") && (
+            <section id="connections" className="mt-8 scroll-mt-6 rounded-3xl bg-brand-50 p-6">
+              <h2 className="text-xl font-bold">Your connections</h2>
+              {sp.asked === "1" && <p className="mt-2 text-sm text-ok-700">Request sent. You can chat once they accept.</p>}
+              {sp.declined === "1" && <p className="mt-2 text-sm text-ink-700">Request declined. They won’t see your details.</p>}
+              {sp.error === "ask" && <p className="mt-2 text-sm text-alert-700">{err}</p>}
+              <div className="mt-4 flex flex-col gap-3">
+                {incoming.map((c) => (
+                  <div key={c.id} className="flex flex-col gap-3 rounded-2xl bg-white p-4 ring-1 ring-brand-200 sm:flex-row sm:items-center">
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <b className="truncate text-lg">{p.display_name}</b>
-                        <b className="shrink-0 whitespace-nowrap">≤ {baht(p.budget_max)}<span className="text-xs font-normal text-ink-600"> / mo</span></b>
-                      </div>
-                      <div className="flex items-baseline justify-between gap-3 text-sm text-ink-600">
-                        <span className="truncate" title={p.faculty ?? "KMITL"}>{p.faculty ?? "KMITL"}</span>
-                        <span className="shrink-0 whitespace-nowrap">{p.year ? `Year ${p.year}` : ""}</span>
-                      </div>
+                      <b>{c.other_name}</b> <span className="text-sm text-ink-600">wants to connect{c.other_faculty ? ` · ${c.other_faculty}` : ""}{c.other_year ? ` · Year ${c.other_year}` : ""}</span>
+                      {c.message && <p className="mt-1 text-sm text-ink-700">“{c.message}”</p>}
                     </div>
+                    <form action={answerRequest} className="flex gap-2">
+                      <input type="hidden" name="id" value={c.id} />
+                      <SubmitButton name="accept" value="1" pendingText="Accepting…" className="h-10 rounded-full bg-ok-600 px-5 text-sm font-semibold text-white">Accept</SubmitButton>
+                      <SubmitButton name="accept" value="0" pendingText="Declining…" className="h-10 rounded-full px-5 text-sm font-semibold ring-1 ring-ink-300">Decline</SubmitButton>
+                    </form>
                   </div>
-                  <div className="flex flex-col gap-2">
-                    <div className="flex gap-2">
-                      <Badge small>Verified student</Badge>
-                      {p.is_sample && <Badge small soft kind="amb">Sample</Badge>}
-                    </div>
-                    <div className="flex gap-2">
-                      <Badge small soft kind="neu" icon="user">{GENDER[p.gender]}</Badge>
-                      <Badge small soft kind="info" icon="home">{p.room_with === "same" ? "Same gender" : "Any gender"}</Badge>
-                    </div>
-                  </div>
-                  <div className="flex gap-4 truncate text-sm text-ink-700">
-                    {p.sleep && <span>{SLEEP[p.sleep]}</span>}
-                    {p.clean && <span>{CLEAN[p.clean]}</span>}
-                    {p.move_in && <span>From {new Date(p.move_in).toLocaleDateString("en-GB", { month: "short", year: "numeric" })}</span>}
-                  </div>
-                  <p className="line-clamp-2 min-h-[3.25em] text-[15px] leading-relaxed text-ink-700" title={p.about ?? ""}>{p.about ?? "No intro yet."}</p>
-                  <div className="mt-auto rounded-2xl bg-ink-50 p-3 text-sm">
-                    {user.studentVerified ? (contacts[p.id] ? <span className="flex items-center gap-2"><Icon name="chat" size={16} />LINE: <b className="truncate">{contacts[p.id]}</b></span> : "No contact given") : <span className="text-ink-600">Verify as a student to see their LINE ID</span>}
-                  </div>
-                </article>
-              ))}
-            </div>
-
-            <section id="post" className="mt-6 rounded-3xl p-6 ring-1 ring-ink-200">
-              <h2 className="text-xl font-bold">Post my profile</h2>
-              {err && <p className="mt-3 rounded-xl bg-alert-50 p-3 text-sm text-alert-700">{err}</p>}
-              {!user.studentVerified ? (
-                <div className="mt-3 rounded-2xl bg-check-50 p-4 text-sm text-check-700">
-                  <b>Who can post:</b> verified students only. Log in with your @kmitl.ac.th email, or verify your stay at a dorm in <Link href="/account" className="underline">Your account</Link>.
-                </div>
-              ) : (
-                <form action={createRoommatePost} className="mt-4 grid gap-4 sm:grid-cols-2">
-                  <label className="flex flex-col gap-1.5 text-sm font-semibold">Nickname
-                    <input name="display_name" required maxLength={30} defaultValue={user.name.split(" ")[0]} className={field} />
-                  </label>
-                  <label className="flex flex-col gap-1.5 text-sm font-semibold">LINE ID (only verified students see it)
-                    <input name="contact" required maxLength={40} className={field} />
-                  </label>
-                  <div className="flex flex-col gap-2 text-sm font-semibold">I am
-                    <Seg name="gender" value="female" options={[["female", "Woman"], ["male", "Man"], ["other", "Other"]]} />
-                  </div>
-                  <div className="flex flex-col gap-2 text-sm font-semibold">Room with
-                    <Seg name="room_with" value="same" options={[["same", "Same gender only"], ["any", "Any gender"]]} />
-                  </div>
-                  <label className="flex flex-col gap-1.5 text-sm font-semibold">Faculty
-                    <select name="faculty" className={field} defaultValue="">
-                      <option value="">Prefer not to say</option>
-                      {faculties.map((f) => <option key={f}>{f}</option>)}
-                    </select>
-                  </label>
-                  <label className="flex flex-col gap-1.5 text-sm font-semibold">Year
-                    <select name="year" className={field} defaultValue="1">{[1, 2, 3, 4, 5, 6].map((y) => <option key={y}>{y}</option>)}</select>
-                  </label>
-                  <label className="flex flex-col gap-1.5 text-sm font-semibold">My budget (฿ / month, my half)
-                    <input type="number" name="budget_max" required min={500} step={100} placeholder="e.g. 3500" className={field} />
-                  </label>
-                  <label className="flex flex-col gap-1.5 text-sm font-semibold">Move in
-                    <input type="month" name="move_in" className={field} />
-                  </label>
-                  <div className="flex flex-col gap-2 text-sm font-semibold">Usual bedtime
-                    <Seg name="sleep" value="flexible" options={[["early", "Before 11 pm"], ["late", "After midnight"], ["flexible", "Flexible"]]} />
-                  </div>
-                  <div className="flex flex-col gap-2 text-sm font-semibold">Tidiness
-                    <Seg name="clean" value="normal" options={[["very", "Very tidy"], ["normal", "Normal"], ["relaxed", "Relaxed"]]} />
-                  </div>
-                  <label className="flex flex-col gap-1.5 text-sm font-semibold sm:col-span-2">About me
-                    <textarea name="about" rows={3} maxLength={400} className="rounded-xl border border-ink-300 p-3 font-normal" placeholder="Habits, what you are looking for" />
-                  </label>
-                  <SubmitButton pendingText="Posting…" className="h-12 rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700 sm:w-fit sm:px-10">Post</SubmitButton>
-                </form>
-              )}
+                ))}
+                {connected.map((c) => (
+                  <Link key={c.id} href={`/roommates/chat/${c.id}`} className="flex items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-ink-200 hover:ring-brand-600">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ok-50 text-ok-700"><Icon name="chat" size={18} /></span>
+                    <span className="min-w-0 flex-1"><b>{c.other_name}</b><span className="block truncate text-sm text-ink-600">Connected{c.other_contact ? ` · LINE: ${c.other_contact}` : ""}</span></span>
+                    <span className="shrink-0 text-sm font-semibold text-brand-700">Open chat</span>
+                  </Link>
+                ))}
+              </div>
             </section>
+          )}
+
+          <div className="mt-8 grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[300px_minmax(0,1fr)]">
+            <FilterForm action="/roommates" className="flex flex-col gap-5 rounded-3xl p-6 ring-1 ring-ink-200 lg:sticky lg:top-6">
+              <b className="text-lg">Filters</b>
+              <div className="flex flex-col gap-2 text-sm font-semibold">Posts
+                <Seg name="type" value={type} options={[["all", "All"], ["looking", "Looking"], ["has_room", "Has a room"]]} />
+              </div>
+              <div className="flex flex-col gap-2 text-sm font-semibold">Show
+                <Seg name="show" value={show} options={[["all", "Everyone"], ["female", "Women"], ["male", "Men"]]} />
+              </div>
+              <label className="flex flex-col gap-1.5 text-sm font-semibold">Faculty
+                <select name="faculty" defaultValue={faculty} className={field}>
+                  <option value="">Any faculty</option>
+                  {faculties.map((f) => <option key={f}>{f}</option>)}
+                </select>
+              </label>
+              <div className="flex flex-col gap-2 text-sm font-semibold">Bedtime
+                <Seg name="sleep" value={sleep} options={[["any", "Any"], ["early", "Early"], ["late", "Late"], ["flexible", "Flexible"]]} />
+              </div>
+              <label className="flex flex-col gap-1.5 text-sm font-semibold">Their budget up to (฿ / month)
+                <input type="number" name="budget" min={0} step={100} defaultValue={budget || ""} placeholder="e.g. 3500" className={field} />
+              </label>
+              <button className="h-11 rounded-full bg-ink-900 font-semibold text-white">Apply</button>
+              <Link href="/roommates" className="text-center text-sm text-brand-700 underline underline-offset-2">Clear filters</Link>
+              <p className="text-xs text-ink-600">No match scores. You decide who fits by reading their profile.</p>
+            </FilterForm>
+
+            <div className="flex flex-col gap-4">
+              {sp.posted === "1" && <p className="rounded-2xl bg-ok-50 p-4 text-sm text-ok-700">Your profile is posted.</p>}
+              {mine.map((m) => (
+                <form key={m.id} action={closeRoommatePost} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-ink-50 p-4 text-sm">
+                  <input type="hidden" name="id" value={m.id} />
+                  <span>Your post <b>{m.display_name}</b> is live.</span>
+                  <SubmitButton pendingText="Closing…" className="h-9 rounded-full bg-white px-4 font-semibold ring-1 ring-ink-300">Found one · close post</SubmitButton>
+                </form>
+              ))}
+              <p className="text-sm text-ink-600">
+                {posts.length} {posts.length === 1 ? "post" : "posts"}
+                {type === "has_room" ? " with a room" : type === "looking" ? " looking" : ""}
+                {show !== "all" ? ` · ${show === "female" ? "women" : "men"} only` : ""}
+                {faculty ? ` · ${faculty}` : ""}
+                {sleep !== "any" ? ` · ${SLEEP[sleep].toLowerCase()}` : ""}
+                {budget ? ` · budget up to ${baht(budget)}` : ""}
+              </p>
+              {posts.length === 0 && <p className="rounded-2xl bg-ink-50 p-6 text-ink-700">No posts match these filters.</p>}
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
+                {posts.map((p) => {
+                  const req = outByPost.get(p.id);
+                  const room = p.kind === "has_room";
+                  return (
+                    <article key={p.id} className={`flex flex-col gap-3 rounded-3xl p-5 ring-1 ${room ? "ring-brand-200" : "ring-ink-200"}`}>
+                      <div className="flex items-start gap-3">
+                        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-100 text-lg font-bold text-brand-800">{p.display_name.slice(0, 1).toUpperCase()}</span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-baseline justify-between gap-3">
+                            <b className="truncate text-lg">{p.display_name}</b>
+                            <b className="shrink-0 whitespace-nowrap">{room && p.room_rent ? <>{baht(Math.round(p.room_rent / 2))}<span className="text-xs font-normal text-ink-600"> / mo each</span></> : <>≤ {baht(p.budget_max)}<span className="text-xs font-normal text-ink-600"> / mo</span></>}</b>
+                          </div>
+                          <div className="flex items-baseline justify-between gap-3 text-sm text-ink-600">
+                            <span className="truncate" title={p.faculty ?? "KMITL"}>{p.faculty ?? "KMITL"}</span>
+                            <span className="shrink-0 whitespace-nowrap">{p.year ? `Year ${p.year}` : ""}</span>
+                          </div>
+                        </div>
+                      </div>
+                      {room && (
+                        <Link href={p.dorm_id ? `/dorms/${p.dorm_id}` : "#"} className="flex items-center gap-2 rounded-2xl bg-brand-50 px-4 py-3 text-sm text-brand-800 hover:underline">
+                          <Icon name="home" size={16} className="shrink-0" />
+                          <span className="min-w-0 truncate"><b>Has a room</b> at {p.dorm_name ?? "a verified dorm"}{p.room_rent ? ` · ${baht(p.room_rent)} for the room` : ""}</span>
+                        </Link>
+                      )}
+                      <div className="flex flex-col gap-2">
+                        <div className="flex gap-2">
+                          <Badge small>{room ? "Verified tenant" : "Verified student"}</Badge>
+                          {p.is_sample && <Badge small soft kind="amb">Sample</Badge>}
+                        </div>
+                        <div className="flex gap-2">
+                          <Badge small soft kind="neu" icon="user">{GENDER[p.gender]}</Badge>
+                          <Badge small soft kind="info" icon="home">{p.room_with === "same" ? "Same gender" : "Any gender"}</Badge>
+                        </div>
+                      </div>
+                      <div className="flex gap-4 truncate text-sm text-ink-700">
+                        {p.sleep && <span>{SLEEP[p.sleep]}</span>}
+                        {p.clean && <span>{CLEAN[p.clean]}</span>}
+                        {p.move_in && <span>From {new Date(p.move_in).toLocaleDateString("en-GB", { month: "short", year: "numeric" })}</span>}
+                      </div>
+                      <p className="line-clamp-2 min-h-[3.25em] text-[15px] leading-relaxed text-ink-700" title={p.about ?? ""}>{p.about ?? "No intro yet."}</p>
+                      <div className="mt-auto">
+                        {p.mine ? (
+                          <p className="rounded-2xl bg-ink-50 p-3 text-sm text-ink-600">This is your post.</p>
+                        ) : req?.status === "accepted" ? (
+                          <Link href={`/roommates/chat/${req.id}`} className="flex h-11 items-center justify-center gap-2 rounded-full bg-ok-600 text-sm font-semibold text-white"><Icon name="chat" size={16} />Connected · open chat</Link>
+                        ) : req?.status === "pending" ? (
+                          <p className="flex h-11 items-center justify-center gap-2 rounded-full bg-ink-50 text-sm font-semibold text-ink-600"><Icon name="dot" size={14} />Request sent · waiting for {p.display_name}</p>
+                        ) : req?.status === "declined" ? (
+                          <p className="flex h-11 items-center justify-center rounded-full bg-ink-50 text-sm text-ink-600">Not available</p>
+                        ) : user.studentVerified ? (
+                          <form action={askToConnect} className="flex flex-col gap-2">
+                            <input type="hidden" name="post_id" value={p.id} />
+                            <input name="message" maxLength={300} placeholder={`Say hi to ${p.display_name} (optional)`} aria-label={`Message to ${p.display_name}`} className="h-11 rounded-xl border border-ink-300 px-3 text-sm" />
+                            <SubmitButton pendingText="Sending…" className="h-11 rounded-full bg-brand-600 text-sm font-semibold text-white hover:bg-brand-700">Ask to connect</SubmitButton>
+                          </form>
+                        ) : (
+                          <p className="rounded-2xl bg-ink-50 p-3 text-sm text-ink-600">Verify as a student to connect</p>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+
+              <section id="post" className="mt-6 scroll-mt-6 rounded-3xl p-6 ring-1 ring-ink-200">
+                <h2 className="text-xl font-bold">Post my profile</h2>
+                {err && sp.error !== "ask" && <p className="mt-3 rounded-xl bg-alert-50 p-3 text-sm text-alert-700">{err}</p>}
+                {!user.studentVerified ? (
+                  <div className="mt-3 rounded-2xl bg-check-50 p-4 text-sm text-check-700">
+                    <b>Who can post:</b> verified students only. Log in with your @kmitl.ac.th email, or verify your stay at a dorm in <Link href="/account" className="underline">Your account</Link>.
+                  </div>
+                ) : (
+                  <form action={createRoommatePost} className="group mt-4 grid gap-4 sm:grid-cols-2">
+                    <div className="flex flex-col gap-2 text-sm font-semibold sm:col-span-2">I am
+                      <Seg name="kind" id="kind" value="looking" options={[["looking", "Looking for a room and roommate"], ["has_room", tenantDorms.length ? "I have a room to share" : "I have a room (verify your stay first)", !tenantDorms.length]]} />
+                    </div>
+                    <div className="hidden gap-4 rounded-2xl bg-brand-50 p-4 group-has-[#kind_has_room:checked]:grid sm:col-span-2 sm:grid-cols-2">
+                      <label className="flex flex-col gap-1.5 text-sm font-semibold">Dorm (your verified stay)
+                        <select name="dorm_id" className={field} defaultValue={tenantDorms[0]?.id ?? ""}>
+                          {tenantDorms.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                        </select>
+                      </label>
+                      <label className="flex flex-col gap-1.5 text-sm font-semibold">Room rent per month (฿, whole room)
+                        <input type="number" name="room_rent" min={500} step={100} placeholder="e.g. 4800" className={field} />
+                      </label>
+                      <p className="text-xs font-normal text-ink-600 sm:col-span-2">Students see the half each of you would pay.</p>
+                    </div>
+                    <label className="flex flex-col gap-1.5 text-sm font-semibold">Nickname
+                      <input name="display_name" required maxLength={30} defaultValue={user.name.split(" ")[0]} className={field} />
+                    </label>
+                    <label className="flex flex-col gap-1.5 text-sm font-semibold">LINE ID (shared only after you both accept)
+                      <input name="contact" required maxLength={40} className={field} />
+                    </label>
+                    <div className="flex flex-col gap-2 text-sm font-semibold">Gender
+                      <Seg name="gender" value="female" options={[["female", "Woman"], ["male", "Man"], ["other", "Other"]]} />
+                    </div>
+                    <div className="flex flex-col gap-2 text-sm font-semibold">Room with
+                      <Seg name="room_with" value="same" options={[["same", "Same gender only"], ["any", "Any gender"]]} />
+                    </div>
+                    <label className="flex flex-col gap-1.5 text-sm font-semibold">Faculty
+                      <select name="faculty" className={field} defaultValue="">
+                        <option value="">Prefer not to say</option>
+                        {faculties.map((f) => <option key={f}>{f}</option>)}
+                      </select>
+                    </label>
+                    <label className="flex flex-col gap-1.5 text-sm font-semibold">Year
+                      <select name="year" className={field} defaultValue="1">{[1, 2, 3, 4, 5, 6].map((y) => <option key={y}>{y}</option>)}</select>
+                    </label>
+                    <label className="flex flex-col gap-1.5 text-sm font-semibold">My budget (฿ / month, my half)
+                      <input type="number" name="budget_max" required min={500} step={100} placeholder="e.g. 3500" className={field} />
+                    </label>
+                    <label className="flex flex-col gap-1.5 text-sm font-semibold">Move in
+                      <input type="month" name="move_in" className={field} />
+                    </label>
+                    <div className="flex flex-col gap-2 text-sm font-semibold">Usual bedtime
+                      <Seg name="sleep" value="flexible" options={[["early", "Before 11 pm"], ["late", "After midnight"], ["flexible", "Flexible"]]} />
+                    </div>
+                    <div className="flex flex-col gap-2 text-sm font-semibold">Tidiness
+                      <Seg name="clean" value="normal" options={[["very", "Very tidy"], ["normal", "Normal"], ["relaxed", "Relaxed"]]} />
+                    </div>
+                    <label className="flex flex-col gap-1.5 text-sm font-semibold sm:col-span-2">About me
+                      <textarea name="about" rows={3} maxLength={400} className="rounded-xl border border-ink-300 p-3 font-normal" placeholder="Habits, what you are looking for" />
+                    </label>
+                    <SubmitButton pendingText="Posting…" className="h-12 rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700 sm:w-fit sm:px-10">Post</SubmitButton>
+                  </form>
+                )}
+              </section>
+            </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   );

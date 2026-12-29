@@ -4,14 +4,20 @@ import { revalidatePath } from "next/cache";
 import { createClient, hasSupabase } from "@/lib/supabase/server";
 
 const pick = <T extends string>(v: FormDataEntryValue | null, allowed: readonly T[]) => (allowed.includes(String(v) as T) ? (String(v) as T) : null);
+const uuid = (v: FormDataEntryValue | null) => (/^[0-9a-f-]{36}$/i.test(String(v ?? "")) ? String(v) : null);
 
-// Verified students only. The database checks this again.
-export async function createRoommatePost(formData: FormData) {
+async function signedIn(next = "/roommates") {
   if (!hasSupabase) redirect("/roommates?error=demo");
   const sb = await createClient();
-  const { data: auth } = await sb.auth.getUser();
-  if (!auth.user) redirect("/login?next=/roommates");
+  const { data } = await sb.auth.getUser();
+  if (!data.user) redirect(`/login?next=${next}`);
+  return { sb, uid: data.user.id };
+}
 
+// Verified students only. Posting a room needs an approved stay there. The database checks both again.
+export async function createRoommatePost(formData: FormData) {
+  const { sb, uid } = await signedIn();
+  const kind = pick(formData.get("kind"), ["looking", "has_room"] as const) ?? "looking";
   const name = String(formData.get("display_name") ?? "").trim().slice(0, 30);
   const gender = pick(formData.get("gender"), ["female", "male", "other"] as const);
   const roomWith = pick(formData.get("room_with"), ["same", "any"] as const);
@@ -19,10 +25,16 @@ export async function createRoommatePost(formData: FormData) {
   const year = Math.round(Number(formData.get("year"))) || null;
   const moveIn = String(formData.get("move_in") ?? "");
   const contact = String(formData.get("contact") ?? "").trim().slice(0, 40);
+  const dormId = kind === "has_room" ? uuid(formData.get("dorm_id")) : null;
+  const roomRent = kind === "has_room" ? Math.round(Number(formData.get("room_rent"))) || null : null;
   if (!name || !gender || !roomWith || !(budget >= 500 && budget <= 50000) || !contact) redirect("/roommates?error=form#post");
+  if (kind === "has_room" && (!dormId || !roomRent)) redirect("/roommates?error=room#post");
 
   const { error } = await sb.from("roommate_posts").insert({
-    user_id: auth.user.id,
+    user_id: uid,
+    kind,
+    dorm_id: dormId,
+    room_rent: roomRent,
     display_name: name,
     gender,
     room_with: roomWith,
@@ -35,16 +47,51 @@ export async function createRoommatePost(formData: FormData) {
     about: String(formData.get("about") ?? "").trim().slice(0, 400) || null,
     contact,
   });
-  if (error) redirect("/roommates?error=denied#post");
+  if (error) redirect(`/roommates?error=${kind === "has_room" ? "room_denied" : "denied"}#post`);
   revalidatePath("/roommates");
   redirect("/roommates?posted=1");
 }
 
 export async function closeRoommatePost(formData: FormData) {
-  const id = String(formData.get("id") ?? "");
-  if (!hasSupabase || !/^[0-9a-f-]{36}$/i.test(id)) redirect("/roommates");
-  const sb = await createClient();
+  const id = uuid(formData.get("id"));
+  if (!id) redirect("/roommates");
+  const { sb } = await signedIn();
   await sb.from("roommate_posts").update({ status: "closed" }).eq("id", id);
   revalidatePath("/roommates");
   redirect("/roommates");
+}
+
+// Ask to connect. Nothing is shared until the other student accepts.
+export async function askToConnect(formData: FormData) {
+  const post = uuid(formData.get("post_id"));
+  if (!post) redirect("/roommates");
+  const { sb } = await signedIn();
+  const { data: rid, error } = await sb.rpc("send_roommate_request", { post, msg: String(formData.get("message") ?? "") });
+  if (error) redirect("/roommates?error=ask#connections");
+  if (rid) {
+    const { data: req } = await sb.from("roommate_requests").select("status").eq("id", rid).maybeSingle();
+    if (req?.status === "accepted") redirect(`/roommates/chat/${rid}`); // a sample student accepts at once
+  }
+  revalidatePath("/roommates");
+  redirect("/roommates?asked=1#connections");
+}
+
+export async function answerRequest(formData: FormData) {
+  const req = uuid(formData.get("id"));
+  if (!req) redirect("/roommates");
+  const accept = formData.get("accept") === "1";
+  const { sb } = await signedIn();
+  await sb.rpc("respond_roommate_request", { req, accept });
+  revalidatePath("/roommates");
+  redirect(accept ? `/roommates/chat/${req}` : "/roommates?declined=1#connections");
+}
+
+export async function sendMessage(formData: FormData) {
+  const req = uuid(formData.get("id"));
+  const body = String(formData.get("body") ?? "").trim().slice(0, 1000);
+  if (!req) redirect("/roommates");
+  const { sb, uid } = await signedIn(`/roommates/chat/${req}`);
+  if (body) await sb.from("roommate_messages").insert({ request_id: req, sender: uid, body });
+  revalidatePath(`/roommates/chat/${req}`);
+  redirect(`/roommates/chat/${req}#end`);
 }
