@@ -93,10 +93,11 @@ export default async function ChatPage({ params, searchParams }: PageProps<"/roo
           <form id="send" action={sendMessage} className="flex scroll-mt-24 flex-col gap-2 sm:flex-row sm:items-end">
             <input type="hidden" name="id" value={id} />
             <label className="flex flex-1 flex-col gap-1.5 text-sm font-semibold">Message
-              <CleanText name="body" required maxLength={1000} rows={2} defaultValue={draft} className="rounded-xl border border-ink-300 p-3 font-normal" placeholder="e.g. Can I see the room on Saturday?" />
+              <CleanText enterToSend autoFocus name="body" required maxLength={1000} rows={2} defaultValue={draft} className="rounded-xl border border-ink-300 p-3 font-normal" placeholder="e.g. Can I see the room on Saturday?" />
             </label>
             <SubmitButton pendingText="Sending…" className="h-12 rounded-full bg-brand-600 px-8 font-semibold text-white hover:bg-brand-700">Send</SubmitButton>
           </form>
+          <p className="-mt-3 hidden text-xs text-ink-500 [@media(pointer:fine)]:block">Press Enter to send · Shift + Enter for a new line</p>
           <p className="text-xs text-ink-600">Meet in a public place first. Never send money before seeing the room. Use Report under a message if anything makes you feel unsafe.</p>
         </>
       )}
