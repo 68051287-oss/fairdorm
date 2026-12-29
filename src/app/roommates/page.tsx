@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "@/components/SubmitButton";
 import { FilterForm } from "@/components/FilterForm";
 import { getCurrentUser, getFaculties, demoMode } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
@@ -83,7 +84,7 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
             <label className="flex flex-col gap-1.5 text-sm font-semibold">Their budget up to (฿ / month)
               <input type="number" name="budget" min={0} step={100} defaultValue={budget || ""} placeholder="e.g. 3500" className={field} />
             </label>
-            <button className="h-11 rounded-full bg-ink-900 font-semibold text-white">Apply</button>
+            <SubmitButton className="h-11 rounded-full bg-ink-900 font-semibold text-white">Apply</SubmitButton>
             <Link href="/roommates" className="text-center text-sm text-brand-700 underline underline-offset-2">Clear filters</Link>
             <p className="text-xs text-ink-600">No match scores. You decide who fits by reading their profile.</p>
           </FilterForm>
@@ -94,7 +95,7 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
               <form key={m.id} action={closeRoommatePost} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-50 p-4 text-sm">
                 <input type="hidden" name="id" value={m.id} />
                 <span>Your post <b>{m.display_name}</b> is live.</span>
-                <button className="h-9 rounded-full bg-white px-4 font-semibold ring-1 ring-ink-300">Found one · close post</button>
+                <SubmitButton className="h-9 rounded-full bg-white px-4 font-semibold ring-1 ring-ink-300">Found one · close post</SubmitButton>
               </form>
             ))}
             <p className="text-sm text-ink-600">{posts.length} {posts.length === 1 ? "student" : "students"} looking{show !== "all" ? ` · ${show === "female" ? "women" : "men"} only` : ""}{budget ? ` · budget up to ${baht(budget)}` : ""}</p>
@@ -183,7 +184,7 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
                   <label className="flex flex-col gap-1.5 text-sm font-semibold sm:col-span-2">About me
                     <textarea name="about" rows={3} maxLength={400} className="rounded-xl border border-ink-300 p-3 font-normal" placeholder="Habits, what you are looking for" />
                   </label>
-                  <button className="h-12 rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700 sm:w-fit sm:px-10">Post</button>
+                  <SubmitButton pendingText="Posting…" className="h-12 rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700 sm:w-fit sm:px-10">Post</SubmitButton>
                 </form>
               )}
             </section>

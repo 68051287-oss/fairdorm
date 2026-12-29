@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "@/components/SubmitButton";
 import { redirect } from "next/navigation";
 import { getCurrentUser, demoMode, searchDorms, getDemoTools, getMyTenantDorms } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
@@ -47,7 +48,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
           )}{user.role === "owner" && <Link href="/owner" className="text-sm font-semibold text-brand-700 underline underline-offset-2">Owner dashboard</Link>}</div>}
         </div>
         {user && (
-          <form action="/auth/signout" method="post"><button className="h-11 rounded-full px-5 font-semibold ring-1 ring-ink-300 hover:bg-ink-50">Log out</button></form>
+          <form action="/auth/signout" method="post"><SubmitButton pendingText="Logging out…" className="h-11 rounded-full px-5 font-semibold ring-1 ring-ink-300 hover:bg-ink-50">Log out</SubmitButton></form>
         )}
       </div>
 
@@ -84,7 +85,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
             <input type="month" name="moved_in" className="h-12 rounded-xl border border-ink-300 px-3 font-normal" />
           </label>
           <div className="sm:col-span-2"><UploadField bucket="proofs" name="proof_path" label="Upload the document" hint="Only admins can open it. We delete it after checking. Cover any ID numbers first." /></div>
-          <button className="h-12 rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700 sm:col-span-2 sm:w-fit sm:px-8">Send for review</button>
+          <SubmitButton pendingText="Sending…" className="h-12 rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700 sm:col-span-2 sm:w-fit sm:px-8">Send for review</SubmitButton>
         </form>
         {sp.sent === "1" && <p className="mt-4 rounded-xl bg-ok-50 p-3 text-sm text-ok-700">Sent. You&apos;ll see the result below.</p>}
         {sp.sent === "demo" && <p className="mt-4 rounded-xl bg-check-50 p-3 text-sm text-check-700">Demo mode: requests are saved once the database is connected.</p>}
@@ -124,7 +125,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
                 {dorms.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </select>
             </label>
-            <button className="h-12 rounded-full bg-ink-900 px-6 font-semibold text-white">Switch</button>
+            <SubmitButton pendingText="Switching…" className="h-12 rounded-full bg-ink-900 px-6 font-semibold text-white">Switch</SubmitButton>
           </form>
           {sp.demo === "ok" && <p className="mt-3 text-sm text-ok-700">Switched.</p>}
           {sp.demo === "error" && <p className="mt-3 text-sm text-alert-700">Could not switch. Demo tools may be off, or the database update (update-2.sql) has not been run.</p>}

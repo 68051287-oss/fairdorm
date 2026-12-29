@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "@/components/SubmitButton";
 import { redirect } from "next/navigation";
 import { getAdminData, getCurrentUser, getDemoTools, demoMode } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
@@ -7,7 +8,22 @@ import { addTariff, decideVerification, resolveFlags, saveLeaseCheck, setDemoToo
 
 const CHECK_LABEL: Record<string, string> = { name: "Name", dorm: "Dorm", dates: "Dates", phone: "Phone OTP", documents: "Documents", pin: "Map pin" };
 
-export default async function AdminPage() {
+const DONE: Record<string, string> = {
+  approved: "Approved. The person's role is updated, and a new owner's dorm is now live.",
+  needs_proof: "Asked for more proof. The request stays in the queue.",
+  rejected: "Rejected. The document was deleted.",
+  resolved: "Reports marked resolved.",
+  rate: "Rate added.",
+  hidden: "Review hidden from the public page.",
+  kept: "Review kept on the public page.",
+  lease: "Lease check saved. The dorm page shows it now.",
+  demo_on: "Demo tools are on.",
+  demo_off: "Demo tools are off.",
+};
+
+export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
+  const sp = await searchParams;
+  const done = typeof sp.done === "string" ? DONE[sp.done] : null;
   const user = await getCurrentUser();
   if (!demoMode) {
     if (!user) redirect("/login?next=/admin");
@@ -47,7 +63,13 @@ export default async function AdminPage() {
         </div>
       </div>
 
-      <section className="mt-8 rounded-3xl p-6 ring-1 ring-ink-200">
+      {done && (
+        <p role="status" className="sticky top-3 z-10 mt-6 flex items-center gap-2 rounded-2xl bg-ok-50 p-4 text-sm font-semibold text-ok-700 shadow-sm ring-1 ring-ok-600">
+          <span aria-hidden="true">✓</span>{done}
+        </p>
+      )}
+
+      <section id="queue" className="mt-8 scroll-mt-20 rounded-3xl p-6 ring-1 ring-ink-200">
         <h2 className="text-xl font-bold">Verification queue</h2>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
@@ -63,9 +85,9 @@ export default async function AdminPage() {
                   <td className="p-3">
                     <form action={decideVerification} className="flex flex-wrap gap-2">
                       <input type="hidden" name="id" value={v.id} />
-                      <button name="status" value="approved" disabled={demoMode} className="h-9 rounded-full bg-ok-600 px-4 font-semibold text-white disabled:opacity-50">Approve</button>
-                      <button name="status" value="needs_proof" disabled={demoMode} className="h-9 rounded-full px-4 font-semibold text-check-700 ring-1 ring-check-700 disabled:opacity-50">Ask for proof</button>
-                      <button name="status" value="rejected" disabled={demoMode} className="h-9 rounded-full px-4 font-semibold text-ink-700 ring-1 ring-ink-300 disabled:opacity-50">Reject</button>
+                      <SubmitButton pendingText="Approving…" name="status" value="approved" disabled={demoMode} className="h-9 rounded-full bg-ok-600 px-4 font-semibold text-white disabled:opacity-50">Approve</SubmitButton>
+                      <SubmitButton pendingText="Sending…" name="status" value="needs_proof" disabled={demoMode} className="h-9 rounded-full px-4 font-semibold text-check-700 ring-1 ring-check-700 disabled:opacity-50">Ask for proof</SubmitButton>
+                      <SubmitButton pendingText="Rejecting…" name="status" value="rejected" disabled={demoMode} className="h-9 rounded-full px-4 font-semibold text-ink-700 ring-1 ring-ink-300 disabled:opacity-50">Reject</SubmitButton>
                     </form>
                   </td>
                 </tr>
@@ -76,14 +98,14 @@ export default async function AdminPage() {
       </section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <section className="rounded-3xl p-6 ring-1 ring-ink-200">
+        <section id="flags" className="scroll-mt-20 rounded-3xl p-6 ring-1 ring-ink-200">
           <h2 className="text-xl font-bold">Can&apos;t-reach reports · last 30 days</h2>
           <ul className="mt-3">
             {flags.length === 0 && <li className="text-sm text-ink-600">No open reports.</li>}
             {flags.map((f) => (
               <li key={f.dorm_id} className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 py-3">
                 <span><b>{f.dorm_name}</b> <Badge small kind={f.reports_30d >= 3 ? "red" : "amb"} soft icon="flag">{f.reports_30d} reports</Badge></span>
-                <form action={resolveFlags}><input type="hidden" name="dorm_id" value={f.dorm_id} /><button disabled={demoMode} className="h-9 rounded-full px-4 text-sm font-semibold ring-1 ring-ink-300 disabled:opacity-50">Mark resolved</button></form>
+                <form action={resolveFlags}><input type="hidden" name="dorm_id" value={f.dorm_id} /><SubmitButton pendingText="Resolving…" disabled={demoMode} className="h-9 rounded-full px-4 text-sm font-semibold ring-1 ring-ink-300 disabled:opacity-50">Mark resolved</SubmitButton></form>
               </li>
             ))}
           </ul>
@@ -106,13 +128,13 @@ export default async function AdminPage() {
             <input name="rate" type="number" step="0.01" min="0.01" placeholder="฿ / unit" aria-label="Average baht per unit" className="h-11 rounded-xl border border-ink-300 px-3" />
             <input name="from" type="date" aria-label="Effective from" className="h-11 rounded-xl border border-ink-300 px-3" />
             <input name="note" placeholder="Note (source)" aria-label="Note" className="col-span-2 h-11 rounded-xl border border-ink-300 px-3 sm:col-span-3" />
-            <button disabled={demoMode} className="h-11 rounded-full bg-brand-600 font-semibold text-white disabled:opacity-50">Add rate</button>
+            <SubmitButton disabled={demoMode} className="h-11 rounded-full bg-brand-600 font-semibold text-white disabled:opacity-50">Add rate</SubmitButton>
           </form>
         </section>
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-        <section className="rounded-3xl p-6 ring-1 ring-ink-200">
+        <section id="reviews" className="scroll-mt-20 rounded-3xl p-6 ring-1 ring-ink-200">
           <h2 className="text-xl font-bold">Latest reviews</h2>
           <ul className="mt-3">
             {recent.length === 0 && <li className="text-sm text-ink-600">No reviews yet.</li>}
@@ -121,8 +143,8 @@ export default async function AdminPage() {
                 <div className="min-w-0 text-sm"><b>{Array.isArray(r.dorms) ? r.dorms[0]?.name : r.dorms?.name}</b> {r.status === "reported" ? <Badge small soft kind="red" icon="flag">Reported</Badge> : r.status !== "published" && <Badge small soft kind="neu">{r.status}</Badge>}<p className="line-clamp-2 text-ink-700">{r.body}</p></div>
                 <form action={setReviewStatus} className="shrink-0"><input type="hidden" name="id" value={r.id} />
                   <div className="flex gap-2">
-                    {r.status !== "published" && <button name="status" value="published" className="h-9 rounded-full px-4 text-sm font-semibold ring-1 ring-ink-300">{r.status === "reported" ? "Keep" : "Show again"}</button>}
-                    {r.status !== "hidden" && <button name="status" value="hidden" className="h-9 rounded-full px-4 text-sm font-semibold text-alert-700 ring-1 ring-alert-700">Hide (breaks rules)</button>}
+                    {r.status !== "published" && <SubmitButton name="status" value="published" className="h-9 rounded-full px-4 text-sm font-semibold ring-1 ring-ink-300">{r.status === "reported" ? "Keep" : "Show again"}</SubmitButton>}
+                    {r.status !== "hidden" && <SubmitButton name="status" value="hidden" className="h-9 rounded-full px-4 text-sm font-semibold text-alert-700 ring-1 ring-alert-700">Hide (breaks rules)</SubmitButton>}
                   </div>
                 </form>
               </li>
@@ -136,12 +158,12 @@ export default async function AdminPage() {
           <p className="mt-2 text-sm text-ink-700">{demoTools ? "On: any signed-in user can switch roles in Your account, and phone codes show on screen." : "Off: roles change only through the verification queue."}</p>
           <form action={setDemoTools} className="mt-4">
             <input type="hidden" name="on" value={demoTools ? "0" : "1"} />
-            <button disabled={demoMode} className={`h-11 rounded-full px-6 font-semibold disabled:opacity-50 ${demoTools ? "bg-ink-900 text-white" : "ring-1 ring-ink-300"}`}>{demoTools ? "Turn off" : "Turn on"}</button>
+            <SubmitButton disabled={demoMode} className={`h-11 rounded-full px-6 font-semibold disabled:opacity-50 ${demoTools ? "bg-ink-900 text-white" : "ring-1 ring-ink-300"}`}>{demoTools ? "Turn off" : "Turn on"}</SubmitButton>
           </form>
         </section>
       </div>
 
-      <section className="mt-6 rounded-3xl p-6 ring-1 ring-ink-200">
+      <section id="lease" className="mt-6 scroll-mt-20 rounded-3xl p-6 ring-1 ring-ink-200">
         <h2 className="text-xl font-bold">Lease check · 2025 OCPB notification</h2>
         <p className="mt-1 text-sm text-ink-600">Open the lease the owner sent, tick what it includes, then save. Licensed dormitories and buildings under 3 units are not covered.</p>
         <div className="mt-4 flex flex-col gap-3">
@@ -159,7 +181,7 @@ export default async function AdminPage() {
                       <label className="flex items-center gap-2"><input type="checkbox" name="deposit" defaultChecked={d.lease_deposit_ok ?? false} className="size-5" />Deposit + advance ≤ 3 months</label>
                       <label className="flex items-center gap-2"><input type="checkbox" name="return" defaultChecked={d.lease_return_ok ?? false} className="size-5" />Deposit back in 7 days</label>
                     </div>
-                    <button disabled={demoMode} className="h-10 rounded-full bg-ink-900 px-5 text-sm font-semibold text-white disabled:opacity-50">Save check</button>
+                    <SubmitButton disabled={demoMode} className="h-10 rounded-full bg-ink-900 px-5 text-sm font-semibold text-white disabled:opacity-50">Save check</SubmitButton>
                   </>
                 ) : <span className="text-sm text-ink-600">Licensed dormitory or under 3 units</span>}
               </form>

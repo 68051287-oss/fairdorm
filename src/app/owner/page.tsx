@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "@/components/SubmitButton";
 import { redirect } from "next/navigation";
 import { getCurrentUser, demoMode } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
@@ -83,7 +84,7 @@ export default async function OwnerDashboard({ searchParams }: PageProps<"/owner
                 <label className="flex flex-col gap-1 text-sm font-semibold">Rooms free now
                   <input name="rooms_available" type="number" min={0} defaultValue={d.rooms_available} className={`${field} w-32`} />
                 </label>
-                <button className="h-11 rounded-full bg-brand-600 px-6 font-semibold text-white">Confirm</button>
+                <SubmitButton pendingText="Confirming…" className="h-11 rounded-full bg-brand-600 px-6 font-semibold text-white">Confirm</SubmitButton>
               </form>
 
               <details className="mt-4 rounded-2xl ring-1 ring-ink-200">
@@ -92,7 +93,7 @@ export default async function OwnerDashboard({ searchParams }: PageProps<"/owner
                   <input type="hidden" name="dorm_id" value={d.id} />
                   {d.photo_url && <img src={d.photo_url} alt="" className="h-24 w-32 rounded-xl object-cover" />}
                   <div className="flex-1"><UploadField bucket="dorm-photos" name="photo_path" accept="image/jpeg,image/png,image/webp" label={d.photo_url ? "Replace photo" : "Add a photo"} /></div>
-                  <button className="h-11 rounded-full bg-ink-900 px-6 font-semibold text-white">Save photo</button>
+                  <SubmitButton className="h-11 rounded-full bg-ink-900 px-6 font-semibold text-white">Save photo</SubmitButton>
                 </form>
               </details>
 
@@ -107,7 +108,7 @@ export default async function OwnerDashboard({ searchParams }: PageProps<"/owner
                   <label className="flex flex-col gap-1 text-sm font-semibold">Water (฿ / unit)<input name="water_rate" type="number" step="0.01" min={0} defaultValue={d.advertised_water_rate ?? ""} className={field} /></label>
                   <label className="flex flex-col gap-1 text-sm font-semibold">Your MEA bill (฿ / unit)<input name="utility_cost" type="number" step="0.01" min={0} defaultValue={d.utility_cost_per_unit ?? ""} className={field} /></label>
                   <p className="text-xs text-ink-600 sm:col-span-3">If you charge more per unit than your own bill, students see &quot;Above utility cost&quot;.</p>
-                  <button className="h-11 rounded-full bg-ink-900 font-semibold text-white sm:w-fit sm:px-8">Save prices</button>
+                  <SubmitButton className="h-11 rounded-full bg-ink-900 font-semibold text-white sm:w-fit sm:px-8">Save prices</SubmitButton>
                 </form>
               </details>
 
@@ -123,7 +124,7 @@ export default async function OwnerDashboard({ searchParams }: PageProps<"/owner
                         <input type="hidden" name="dorm_id" value={d.id} />
                         <input type="hidden" name="review_id" value={r.id} />
                         <input name="reply" maxLength={500} defaultValue={r.owner_reply ?? ""} placeholder="Reply as the owner" aria-label="Your reply" className={`${field} flex-1`} />
-                        <button className="h-11 rounded-full px-5 font-semibold text-brand-700 ring-1 ring-brand-600">{r.owner_reply ? "Update reply" : "Reply"}</button>
+                        <SubmitButton className="h-11 rounded-full px-5 font-semibold text-brand-700 ring-1 ring-brand-600">{r.owner_reply ? "Update reply" : "Reply"}</SubmitButton>
                       </form>
                     </article>
                   ))}

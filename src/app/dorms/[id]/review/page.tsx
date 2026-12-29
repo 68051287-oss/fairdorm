@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "@/components/SubmitButton";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser, getDorm, demoMode } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
@@ -148,7 +149,7 @@ export default async function ReviewPage({ params, searchParams }: PageProps<"/d
             </div>
           </section>
 
-          <button className="h-12 rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700 sm:w-fit sm:px-10">Post review</button>
+          <SubmitButton pendingText="Posting…" className="h-12 rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700 sm:w-fit sm:px-10">Post review</SubmitButton>
         </form>
       )}
     </div>

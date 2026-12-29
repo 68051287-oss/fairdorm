@@ -31,6 +31,7 @@ export async function decideVerification(formData: FormData) {
     if (v.kind === "owner" && v.dorm_id) await sb.from("dorms").update({ status: "published" }).eq("id", v.dorm_id).eq("status", "draft");
   }
   revalidatePath("/admin");
+  redirect(`/admin?done=${status}#queue`);
 }
 
 export async function resolveFlags(formData: FormData) {
@@ -38,6 +39,7 @@ export async function resolveFlags(formData: FormData) {
   const { sb } = await adminClient();
   await sb.from("reach_reports").update({ resolved: true }).eq("dorm_id", dormId).eq("resolved", false);
   revalidatePath("/admin");
+  redirect("/admin?done=resolved#flags");
 }
 
 export async function addTariff(formData: FormData) {
@@ -50,6 +52,7 @@ export async function addTariff(formData: FormData) {
   const { sb } = await adminClient();
   await sb.from("utility_tariffs").insert({ provider, kind, avg_rate_per_unit: rate, effective_from: from, note: note || null });
   revalidatePath("/admin");
+  redirect("/admin?done=rate#flags");
 }
 
 export async function setReviewStatus(formData: FormData) {
@@ -59,12 +62,14 @@ export async function setReviewStatus(formData: FormData) {
   const { sb } = await adminClient();
   await sb.from("reviews").update({ status }).eq("id", id);
   revalidatePath("/admin");
+  redirect(`/admin?done=${status === "hidden" ? "hidden" : "kept"}#reviews`);
 }
 
 export async function setDemoTools(formData: FormData) {
   const { sb } = await adminClient();
   await sb.from("app_settings").update({ demo_tools: formData.get("on") === "1" }).eq("id", 1);
   revalidatePath("/admin");
+  redirect(`/admin?done=${formData.get("on") === "1" ? "demo_on" : "demo_off"}#reviews`);
 }
 
 export async function saveLeaseCheck(formData: FormData) {
@@ -82,4 +87,5 @@ export async function saveLeaseCheck(formData: FormData) {
     .eq("id", id);
   revalidatePath("/admin");
   revalidatePath(`/dorms/${id}`);
+  redirect("/admin?done=lease#lease");
 }

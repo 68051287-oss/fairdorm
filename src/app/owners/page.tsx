@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "@/components/SubmitButton";
 import { getCurrentUser, demoMode } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { Icon } from "@/components/Icon";
@@ -100,7 +101,7 @@ export default async function OwnersPage({ searchParams }: PageProps<"/owners">)
                   <label className="flex flex-1 flex-col gap-1.5 text-sm font-semibold">Phone number students will call
                     <input name="phone" type="tel" inputMode="tel" required placeholder="081 234 5678" defaultValue={phone?.phone ?? ""} className={field} />
                   </label>
-                  <button className="h-12 rounded-full bg-brand-600 px-6 font-semibold text-white">Send code</button>
+                  <SubmitButton pendingText="Sending…" className="h-12 rounded-full bg-brand-600 px-6 font-semibold text-white">Send code</SubmitButton>
                 </form>
               ) : (
                 <form action={verifyPhoneCode} className="flex flex-col gap-3">
@@ -109,7 +110,7 @@ export default async function OwnersPage({ searchParams }: PageProps<"/owners">)
                     <label className="flex flex-1 flex-col gap-1.5 text-sm font-semibold">6-digit code
                       <input name="code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required className={`${field} tracking-[0.4em]`} />
                     </label>
-                    <button className="h-12 rounded-full bg-brand-600 px-6 font-semibold text-white">Verify</button>
+                    <SubmitButton pendingText="Checking…" className="h-12 rounded-full bg-brand-600 px-6 font-semibold text-white">Verify</SubmitButton>
                   </div>
                   <Link href="/owners#start" className="text-sm font-semibold text-brand-700 underline underline-offset-2">Use another number</Link>
                 </form>
@@ -165,7 +166,7 @@ export default async function OwnersPage({ searchParams }: PageProps<"/owners">)
                   <div className="sm:col-span-2"><UploadField bucket="proofs" name="proof_path" label="Upload the ownership document" hint="Only admins can open it, and we delete it after checking." /></div>
                   <div className="sm:col-span-2"><UploadField bucket="dorm-photos" name="photo_path" accept="image/jpeg,image/png,image/webp" label="Dorm photo (optional)" hint="Shown on your dorm page and in search." /></div>
                   <p className="rounded-2xl bg-ink-50 p-4 text-sm text-ink-700 sm:col-span-2">An admin checks your dorm before it goes live.</p>
-                  <button className="h-12 rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700 sm:col-span-2 sm:w-fit sm:px-10">Send for review</button>
+                  <SubmitButton pendingText="Sending…" className="h-12 rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700 sm:col-span-2 sm:w-fit sm:px-10">Send for review</SubmitButton>
                 </form>
               )}
             </Step>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "@/components/SubmitButton";
 import { notFound } from "next/navigation";
 import { getDorm, getTariffs, latestTariff, getUniversities } from "@/lib/data";
 import { avg, baht, baht2, categoryAverages, depositStat, electricityLabel, leaseApplies, leaseResult, vacancyStatus, waterLabel, type UtilityLabel } from "@/lib/labels";
@@ -153,7 +154,7 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
                       <form action={reportReview} className="self-end">
                         <input type="hidden" name="dorm_id" value={d.id} />
                         <input type="hidden" name="review_id" value={r.id} />
-                        <button className="text-xs font-semibold text-ink-500 underline underline-offset-2 hover:text-alert-700"title="Report personal data, threats or spam">Report review</button>
+                        <SubmitButton className="text-xs font-semibold text-ink-500 underline underline-offset-2 hover:text-alert-700"title="Report personal data, threats or spam">Report review</SubmitButton>
                       </form>
                     </article>
                   ))}
@@ -194,7 +195,7 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
                 <div className="mt-3 flex flex-col gap-2">
                   <label className="text-sm font-semibold" htmlFor="note">What happened? (optional)</label>
                   <textarea id="note" name="note" rows={2} maxLength={300} className="rounded-xl border border-ink-300 p-3" placeholder="e.g. called 3 times, no answer" />
-                  <button className="h-11 rounded-full bg-white font-semibold text-alert-700 ring-1 ring-alert-700 hover:bg-alert-50">Send report</button>
+                  <SubmitButton pendingText="Sending…" className="h-11 rounded-full bg-white font-semibold text-alert-700 ring-1 ring-alert-700 hover:bg-alert-50">Send report</SubmitButton>
                   <span className="text-xs text-ink-600">You need to log in. After 3 reports in 30 days, we ask the owner to verify their phone again.</span>
                 </div>
               </details>
