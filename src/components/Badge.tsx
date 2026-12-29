@@ -13,7 +13,7 @@ const STYLE: Record<Kind, { icon: string; solid: string; soft: string }> = {
 export function Badge({ kind = "ok", soft = false, small = false, icon, children }: { kind?: Kind; soft?: boolean; small?: boolean; icon?: string; children: React.ReactNode }) {
   const s = STYLE[kind];
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-semibold ${small ? "h-6 px-2.5 text-xs" : "h-7 px-3 text-[13px]"} ${soft ? s.soft : s.solid}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[3px] font-semibold ${small ? "h-6 px-2.5 text-xs" : "h-7 px-3 text-[13px]"} ${soft ? s.soft : s.solid}`}>
       <Icon name={icon ?? s.icon} size={small ? 12 : 14} />
       {children}
     </span>

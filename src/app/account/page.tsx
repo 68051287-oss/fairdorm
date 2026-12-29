@@ -44,7 +44,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
         <Badge small>Verified student</Badge>
       ) : (
         <Badge small soft kind="amb">Student not verified</Badge>
-      )}{user.role === "owner" && <Link href="/owner" className="text-sm font-semibold text-brand-700 underline underline-offset-2">Owner dashboard</Link>}</div>}
+      )}{user.role === "owner" && <Link href="/owner" className="text-sm font-semibold text-white underline underline-offset-2">Owner dashboard</Link>}</div>}
     </PageHero>
     <div className="mx-auto max-w-4xl px-4 pb-10 pt-2 sm:px-6">
 
@@ -55,7 +55,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
             {tenantDorms.map((t) => (
               <li key={t.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4">
                 <b>{t.name}</b>
-                {t.reviewed ? <Badge small soft>Reviewed</Badge> : <Link href={`/dorms/${t.id}/review`} className="inline-flex h-10 items-center rounded-full bg-brand-600 px-5 text-sm font-semibold text-white">Write review + real cost</Link>}
+                {t.reviewed ? <Badge small soft>Reviewed</Badge> : <Link href={`/dorms/${t.id}/review`} className="fd-btn inline-flex h-10 items-center rounded-[3px] bg-brand-600 px-5 text-sm font-semibold text-white">Write review + real cost</Link>}
               </li>
             ))}
           </ul>
@@ -81,7 +81,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
             <input type="month" name="moved_in" className="h-12 rounded-xl border border-ink-300 px-3 font-normal" />
           </label>
           <div className="sm:col-span-2"><UploadField bucket="proofs" name="proof_path" label="Upload documents" hint="A lease, bill or receipt. Only admins can open them, and we delete them after checking. Cover any ID numbers first." /></div>
-          <SubmitButton pendingText="Sending…" className="h-12 rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700 sm:col-span-2 sm:w-fit sm:px-8">Send for review</SubmitButton>
+          <SubmitButton pendingText="Sending…" className="fd-btn h-12 rounded-[3px] bg-brand-600 font-semibold text-white hover:bg-brand-700 sm:col-span-2 sm:w-fit sm:px-8">Send for review</SubmitButton>
         </form>
         {sp.sent === "1" && <p role="status" className="mt-4 rounded-xl bg-ok-50 p-3 text-sm text-ok-700">Sent. You&apos;ll see the result below.</p>}
         {sp.sent === "demo" && <p className="mt-4 rounded-xl bg-check-50 p-3 text-sm text-check-700">Demo mode: requests are saved once the database is connected.</p>}
@@ -121,7 +121,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
                 {dorms.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </select>
             </label>
-            <SubmitButton pendingText="Switching…" className="h-12 rounded-full bg-ink-900 px-6 font-semibold text-white">Switch</SubmitButton>
+            <SubmitButton pendingText="Switching…" className="fd-btn h-12 rounded-[3px] bg-ink-900 px-6 font-semibold text-white">Switch</SubmitButton>
           </form>
           {sp.demo === "ok" && <p className="mt-3 text-sm text-ok-700">Switched.</p>}
           {sp.demo === "error" && <p className="mt-3 text-sm text-alert-700">Could not switch. Demo tools may be off, or the database update (update-2.sql) has not been run.</p>}

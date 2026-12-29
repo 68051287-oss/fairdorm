@@ -64,7 +64,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
     <PageHero title="Admin" right={
       <div className="grid grid-cols-3 gap-3">
         {[["Dorms", counts.dorms], ["Reviews", counts.reviews], ["Tenant bills", counts.reports]].map(([k, v]) => (
-          <div key={k} className="rounded-2xl bg-white px-5 py-3 shadow-sm ring-1 ring-ink-100"><div className="text-xs text-ink-600">{k}</div><div className="text-2xl font-bold tabular-nums">{v}</div></div>
+          <div key={k} className="rounded-2xl bg-white px-5 py-3 text-ink-900 shadow-sm ring-1 ring-ink-100"><div className="text-xs text-ink-600">{k}</div><div className="text-2xl font-bold tabular-nums">{v}</div></div>
         ))}
       </div>
     }>
@@ -114,8 +114,8 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                 <input type="hidden" name="kind" value={r.kind} />
                 <input type="hidden" name="target" value={r.target_id} />
                 <input type="hidden" name="photo" value={r.photo ?? ""} />
-                <SubmitButton name="decision" value="remove" pendingText="Removing…" className="h-10 rounded-full bg-alert-700 px-5 text-sm font-semibold text-white hover:bg-alert-600">Remove</SubmitButton>
-                <SubmitButton name="decision" value="keep" pendingText="Saving…" className="h-10 rounded-full bg-white px-5 text-sm font-semibold ring-1 ring-ink-300 hover:bg-ink-50">{r.hidden ? "Put back" : "Keep"}</SubmitButton>
+                <SubmitButton name="decision" value="remove" pendingText="Removing…" className="fd-btn h-10 rounded-[3px] bg-alert-700 px-5 text-sm font-semibold text-white hover:bg-alert-600">Remove</SubmitButton>
+                <SubmitButton name="decision" value="keep" pendingText="Saving…" className="fd-btn h-10 rounded-[3px] bg-white px-5 text-sm font-semibold ring-1 ring-ink-300 hover:bg-ink-50">{r.hidden ? "Put back" : "Keep"}</SubmitButton>
               </form>
             </article>
           ))}
@@ -138,9 +138,9 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                   <td className="p-3">
                     <form action={decideVerification} className="flex flex-wrap gap-2">
                       <input type="hidden" name="id" value={v.id} />
-                      <SubmitButton pendingText="Approving…" name="status" value="approved" disabled={demoMode} className="h-9 rounded-full bg-ok-600 px-4 font-semibold text-white disabled:opacity-50">Approve</SubmitButton>
-                      <SubmitButton pendingText="Sending…" name="status" value="needs_proof" disabled={demoMode} className="h-9 rounded-full px-4 font-semibold text-check-700 ring-1 ring-check-700 disabled:opacity-50">Ask for proof</SubmitButton>
-                      <SubmitButton pendingText="Rejecting…" name="status" value="rejected" disabled={demoMode} className="h-9 rounded-full px-4 font-semibold text-ink-700 ring-1 ring-ink-300 disabled:opacity-50">Reject</SubmitButton>
+                      <SubmitButton pendingText="Approving…" name="status" value="approved" disabled={demoMode} className="fd-btn h-9 rounded-[3px] bg-ok-600 px-4 font-semibold text-white disabled:opacity-50">Approve</SubmitButton>
+                      <SubmitButton pendingText="Sending…" name="status" value="needs_proof" disabled={demoMode} className="fd-btn h-9 rounded-[3px] px-4 font-semibold text-check-700 ring-1 ring-check-700 disabled:opacity-50">Ask for proof</SubmitButton>
+                      <SubmitButton pendingText="Rejecting…" name="status" value="rejected" disabled={demoMode} className="fd-btn h-9 rounded-[3px] px-4 font-semibold text-ink-700 ring-1 ring-ink-300 disabled:opacity-50">Reject</SubmitButton>
                     </form>
                   </td>
                 </tr>
@@ -158,7 +158,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
             {flags.map((f) => (
               <li key={f.dorm_id} className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 py-3">
                 <span><b>{f.dorm_name}</b> <Badge small kind={f.reports_30d >= 3 ? "red" : "amb"} soft icon="flag">{f.reports_30d} reports</Badge></span>
-                <form action={resolveFlags}><input type="hidden" name="dorm_id" value={f.dorm_id} /><SubmitButton pendingText="Resolving…" disabled={demoMode} className="h-9 rounded-full px-4 text-sm font-semibold ring-1 ring-ink-300 disabled:opacity-50">Mark resolved</SubmitButton></form>
+                <form action={resolveFlags}><input type="hidden" name="dorm_id" value={f.dorm_id} /><SubmitButton pendingText="Resolving…" disabled={demoMode} className="fd-btn h-9 rounded-[3px] px-4 text-sm font-semibold ring-1 ring-ink-300 disabled:opacity-50">Mark resolved</SubmitButton></form>
               </li>
             ))}
           </ul>
@@ -181,7 +181,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
             <input name="rate" type="number" step="0.01" min="0.01" placeholder="฿ / unit" aria-label="Average baht per unit" className="h-11 rounded-xl border border-ink-300 px-3" />
             <input name="from" type="date" aria-label="Effective from" className="h-11 rounded-xl border border-ink-300 px-3" />
             <input name="note" placeholder="Note (source)" aria-label="Note" className="col-span-2 h-11 rounded-xl border border-ink-300 px-3 sm:col-span-3" />
-            <SubmitButton disabled={demoMode} className="h-11 rounded-full bg-brand-600 font-semibold text-white disabled:opacity-50">Add rate</SubmitButton>
+            <SubmitButton disabled={demoMode} className="fd-btn h-11 rounded-[3px] bg-brand-600 font-semibold text-white disabled:opacity-50">Add rate</SubmitButton>
           </form>
         </section>
       </div>
@@ -196,8 +196,8 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                 <div className="min-w-0 text-sm"><b>{Array.isArray(r.dorms) ? r.dorms[0]?.name : r.dorms?.name}</b> {r.status === "reported" ? <Badge small soft kind="red" icon="flag">Reported</Badge> : r.status !== "published" && <Badge small soft kind="neu">{r.status}</Badge>}<p className="line-clamp-2 text-ink-700">{r.body}</p></div>
                 <form action={setReviewStatus} className="shrink-0"><input type="hidden" name="id" value={r.id} />
                   <div className="flex gap-2">
-                    {r.status !== "published" && <SubmitButton name="status" value="published" className="h-9 rounded-full px-4 text-sm font-semibold ring-1 ring-ink-300">{r.status === "reported" ? "Keep" : "Show again"}</SubmitButton>}
-                    {r.status !== "hidden" && <SubmitButton name="status" value="hidden" className="h-9 rounded-full px-4 text-sm font-semibold text-alert-700 ring-1 ring-alert-700">Hide (breaks rules)</SubmitButton>}
+                    {r.status !== "published" && <SubmitButton name="status" value="published" className="fd-btn h-9 rounded-[3px] px-4 text-sm font-semibold ring-1 ring-ink-300">{r.status === "reported" ? "Keep" : "Show again"}</SubmitButton>}
+                    {r.status !== "hidden" && <SubmitButton name="status" value="hidden" className="fd-btn h-9 rounded-[3px] px-4 text-sm font-semibold text-alert-700 ring-1 ring-alert-700">Hide (breaks rules)</SubmitButton>}
                   </div>
                 </form>
               </li>
@@ -211,7 +211,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           <p className="mt-2 text-sm text-ink-700">{demoTools ? "On: any signed-in user can switch roles in Your account, and phone codes show on screen." : "Off: roles change only through the verification queue."}</p>
           <form action={setDemoTools} className="mt-4">
             <input type="hidden" name="on" value={demoTools ? "0" : "1"} />
-            <SubmitButton disabled={demoMode} className={`h-11 rounded-full px-6 font-semibold disabled:opacity-50 ${demoTools ? "bg-ink-900 text-white" : "ring-1 ring-ink-300"}`}>{demoTools ? "Turn off" : "Turn on"}</SubmitButton>
+            <SubmitButton disabled={demoMode} className={`h-11 rounded-[3px] px-6 font-semibold disabled:opacity-50 ${demoTools ? "bg-ink-900 text-white" : "ring-1 ring-ink-300"}`}>{demoTools ? "Turn off" : "Turn on"}</SubmitButton>
           </form>
         </section>
       </div>
@@ -234,7 +234,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                       <label className="flex items-center gap-2"><input type="checkbox" name="deposit" defaultChecked={d.lease_deposit_ok ?? false} className="size-5" />Deposit + advance ≤ 3 months</label>
                       <label className="flex items-center gap-2"><input type="checkbox" name="return" defaultChecked={d.lease_return_ok ?? false} className="size-5" />Deposit back in 7 days</label>
                     </div>
-                    <SubmitButton disabled={demoMode} className="h-10 rounded-full bg-ink-900 px-5 text-sm font-semibold text-white disabled:opacity-50">Save check</SubmitButton>
+                    <SubmitButton disabled={demoMode} className="fd-btn h-10 rounded-[3px] bg-ink-900 px-5 text-sm font-semibold text-white disabled:opacity-50">Save check</SubmitButton>
                   </>
                 ) : <span className="text-sm text-ink-600">Licensed dormitory or under 3 units</span>}
               </form>

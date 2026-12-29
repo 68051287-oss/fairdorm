@@ -73,7 +73,7 @@ export default async function ReviewPage({ params, searchParams }: PageProps<"/d
         <div className="mt-8 rounded-3xl p-6 ring-1 ring-ink-200">
           <h2 className="text-xl font-bold">Verify your stay first</h2>
           <p className="mt-2 text-[15px] text-ink-700">Only tenants with an approved lease, bill or receipt for this dorm can write a review. This keeps fake reviews out.</p>
-          <Link href={`/account?dorm=${id}`} className="mt-5 inline-flex h-12 items-center rounded-full bg-brand-600 px-6 font-semibold text-white hover:bg-brand-700">Verify my stay</Link>
+          <Link href={`/account?dorm=${id}`} className="fd-btn mt-5 inline-flex h-12 items-center rounded-[3px] bg-brand-600 px-6 font-semibold text-white hover:bg-brand-700">Verify my stay</Link>
         </div>
       ) : reviewed ? (
         <div className="mt-8 rounded-3xl bg-ok-50 p-6">
@@ -114,7 +114,7 @@ export default async function ReviewPage({ params, searchParams }: PageProps<"/d
                 {[["yes", "Yes"], ["no", "No"], ["", "Not moved out yet"]].map(([v, t]) => (
                   <label key={t} className="cursor-pointer">
                     <input type="radio" name="deposit" value={v} defaultChecked={v === ""} className="peer sr-only" />
-                    <span className="inline-flex h-11 items-center rounded-full px-5 font-semibold ring-1 ring-ink-300 peer-checked:bg-brand-600 peer-checked:text-white peer-checked:ring-brand-600">{t}</span>
+                    <span className="fd-btn inline-flex h-11 items-center rounded-[3px] px-5 font-semibold ring-1 ring-ink-300 peer-checked:bg-brand-600 peer-checked:text-white peer-checked:ring-brand-600">{t}</span>
                   </label>
                 ))}
               </div>
@@ -154,7 +154,7 @@ export default async function ReviewPage({ params, searchParams }: PageProps<"/d
             </div>
           </section>
 
-          <SubmitButton pendingText="Posting…" className="h-12 rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700 sm:w-fit sm:px-10">Post review</SubmitButton>
+          <SubmitButton pendingText="Posting…" className="fd-btn h-12 rounded-[3px] bg-brand-600 font-semibold text-white hover:bg-brand-700 sm:w-fit sm:px-10">Post review</SubmitButton>
         </form>
       )}
     </div>

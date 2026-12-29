@@ -33,7 +33,7 @@ export default async function OwnerDashboard({ searchParams }: PageProps<"/owner
 
   return (
 <>
-    <PageHero title="Owner dashboard" right={<Link href="/owners#start" className="inline-flex h-11 items-center rounded-full bg-white px-5 font-semibold text-brand-700 ring-1 ring-brand-600 hover:bg-brand-50">Add another dorm</Link>}>
+    <PageHero title="Owner dashboard" right={<Link href="/owners#start" className="fd-btn inline-flex h-11 items-center rounded-[3px] bg-white px-5 font-semibold text-brand-700 ring-1 ring-brand-600 hover:bg-brand-50">Add another dorm</Link>}>
       {user.name} · {dorms.length} {dorms.length === 1 ? "dorm" : "dorms"}
     </PageHero>
     <div className="mx-auto max-w-5xl px-4 pb-10 pt-2 sm:px-6">
@@ -47,7 +47,7 @@ export default async function OwnerDashboard({ searchParams }: PageProps<"/owner
         <div className="mt-8 rounded-3xl bg-ink-50 p-8 text-center">
           <h2 className="text-xl font-bold">No dorms yet</h2>
           <p className="mt-2 text-ink-700">Verify your phone and add your dorm. It takes about 5 minutes.</p>
-          <Link href="/owners#start" className="mt-5 inline-flex h-12 items-center rounded-full bg-brand-600 px-7 font-semibold text-white">Register my dorm</Link>
+          <Link href="/owners#start" className="fd-btn mt-5 inline-flex h-12 items-center rounded-[3px] bg-brand-600 px-7 font-semibold text-white">Register my dorm</Link>
         </div>
       )}
 
@@ -68,7 +68,7 @@ export default async function OwnerDashboard({ searchParams }: PageProps<"/owner
                 <div className="flex flex-wrap gap-2">
                   {d.status === "published" ? <Badge>Live</Badge> : d.status === "draft" ? <Badge kind="info" soft>Waiting for admin check</Badge> : <Badge kind="neu" soft>Hidden</Badge>}
                   {d.phone_verified ? <Badge soft>Phone verified</Badge> : <Badge kind="amb" soft>Phone not verified</Badge>}
-                  {d.status === "published" && <Link href={`/dorms/${d.id}`} className="inline-flex h-7 items-center rounded-full px-3 text-[13px] font-semibold text-brand-700 ring-1 ring-brand-600">View page</Link>}
+                  {d.status === "published" && <Link href={`/dorms/${d.id}`} className="inline-flex h-7 items-center rounded-[3px] px-3 text-[13px] font-semibold text-brand-700 ring-1 ring-brand-600">View page</Link>}
                 </div>
               </div>
 
@@ -87,7 +87,7 @@ export default async function OwnerDashboard({ searchParams }: PageProps<"/owner
                 <label className="flex flex-col gap-1 text-sm font-semibold">Rooms free now
                   <input name="rooms_available" type="number" min={0} defaultValue={d.rooms_available} className={`${field} w-32`} />
                 </label>
-                <SubmitButton pendingText="Confirming…" className="h-11 rounded-full bg-brand-600 px-6 font-semibold text-white">Confirm</SubmitButton>
+                <SubmitButton pendingText="Confirming…" className="fd-btn h-11 rounded-[3px] bg-brand-600 px-6 font-semibold text-white">Confirm</SubmitButton>
               </form>
 
               <details className="mt-4 rounded-2xl ring-1 ring-ink-200">
@@ -114,7 +114,7 @@ export default async function OwnerDashboard({ searchParams }: PageProps<"/owner
                     <form action={updatePhoto} className="flex flex-col gap-3">
                       <input type="hidden" name="dorm_id" value={d.id} />
                       <UploadField bucket="dorm-photos" name="photo_path" accept="image/jpeg,image/png,image/webp" max={8 - photos.length} label={photos.length ? "Add more photos" : "Add photos"} hint="The first photo is the one shown in search." />
-                      <SubmitButton className="h-11 self-start rounded-full bg-ink-900 px-6 font-semibold text-white">Save photos</SubmitButton>
+                      <SubmitButton className="fd-btn h-11 self-start rounded-[3px] bg-ink-900 px-6 font-semibold text-white">Save photos</SubmitButton>
                     </form>
                   )}
                 </div>
@@ -131,7 +131,7 @@ export default async function OwnerDashboard({ searchParams }: PageProps<"/owner
                   <label className="flex flex-col gap-1 text-sm font-semibold">Water (฿ / unit)<input name="water_rate" type="number" step="0.01" min={0} defaultValue={d.advertised_water_rate ?? ""} className={field} /></label>
                   <label className="flex flex-col gap-1 text-sm font-semibold">Your MEA bill (฿ / unit)<input name="utility_cost" type="number" step="0.01" min={0} defaultValue={d.utility_cost_per_unit ?? ""} className={field} /></label>
                   <p className="text-xs text-ink-600 sm:col-span-3">If you charge more per unit than your own bill, students see &quot;Above utility cost&quot;.</p>
-                  <SubmitButton className="h-11 rounded-full bg-ink-900 font-semibold text-white sm:w-fit sm:px-8">Save prices</SubmitButton>
+                  <SubmitButton className="fd-btn h-11 rounded-[3px] bg-ink-900 font-semibold text-white sm:w-fit sm:px-8">Save prices</SubmitButton>
                 </form>
               </details>
 
@@ -147,7 +147,7 @@ export default async function OwnerDashboard({ searchParams }: PageProps<"/owner
                         <input type="hidden" name="dorm_id" value={d.id} />
                         <input type="hidden" name="review_id" value={r.id} />
                         <div className="flex flex-1 flex-col gap-1"><CleanText as="input" name="reply" maxLength={500} defaultValue={r.owner_reply ?? ""} placeholder="Reply as the owner" aria-label="Your reply" className={field} /></div>
-                        <SubmitButton className="h-11 rounded-full px-5 font-semibold text-brand-700 ring-1 ring-brand-600">{r.owner_reply ? "Update reply" : "Reply"}</SubmitButton>
+                        <SubmitButton className="fd-btn h-11 rounded-[3px] px-5 font-semibold text-brand-700 ring-1 ring-brand-600">{r.owner_reply ? "Update reply" : "Reply"}</SubmitButton>
                       </form>
                     </article>
                   ))}

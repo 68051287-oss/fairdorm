@@ -16,12 +16,12 @@ export async function Header() {
   const user = await getCurrentUser();
   return (
     <header className="border-b border-ink-100 bg-white">
-      <div className="bg-ink-900 px-4 py-1.5 text-center text-xs font-semibold text-white sm:text-sm">Pilot: dorms around KMITL · More universities coming soon</div>
-      <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3 sm:px-6">
+      <div className="bg-brand-900 px-4 py-1.5 text-center text-[11px] font-medium uppercase tracking-[0.2em] text-brand-100">Pilot: dorms around KMITL · More universities coming soon</div>
+      <div className="mx-auto flex max-w-6xl items-center gap-8 px-4 py-4 sm:px-6">
         <Logo />
-        <nav aria-label="Main" className="hidden gap-1 md:flex">
+        <nav aria-label="Main" className="hidden gap-6 lg:flex">
           {NAV.map((n) => (
-            <Link key={n.href} href={n.soon ? "#" : n.href} aria-disabled={n.soon} className={`rounded-full px-4 py-2 text-[15px] font-medium hover:bg-brand-50 hover:text-brand-800 ${n.soon ? "text-ink-400" : ""}`} title={n.soon ? "Coming in the next update" : undefined}>
+            <Link key={n.href} href={n.soon ? "#" : n.href} aria-disabled={n.soon} className={`relative py-2 text-[13px] font-semibold uppercase tracking-[0.12em] text-ink-700 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:bg-brand-600 after:transition-transform hover:text-brand-800 hover:after:scale-x-100 ${n.soon ? "text-ink-400" : ""}`} title={n.soon ? "Coming in the next update" : undefined}>
               {n.label}
             </Link>
           ))}
@@ -30,13 +30,13 @@ export async function Header() {
           {user ? (
             <>
               {user.role === "admin" && (
-                <Link href="/admin" className="hidden rounded-full px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 sm:inline-flex">Admin</Link>
+                <Link href="/admin" className="hidden px-2 py-2 text-[13px] font-semibold uppercase tracking-[0.12em] text-brand-700 hover:text-brand-900 sm:inline-flex">Admin</Link>
               )}
               {user.role === "owner" && (
-                <Link href="/owner" className="hidden rounded-full px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 sm:inline-flex">My dorms</Link>
+                <Link href="/owner" className="hidden px-2 py-2 text-[13px] font-semibold uppercase tracking-[0.12em] text-brand-700 hover:text-brand-900 sm:inline-flex">My dorms</Link>
               )}
               <MenuDetails className="relative">
-                <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full bg-ink-50 py-1.5 pl-1.5 pr-3 text-sm font-semibold hover:bg-ink-100 [&::-webkit-details-marker]:hidden" aria-label="Account menu">
+                <summary className="flex cursor-pointer list-none items-center gap-2 rounded-[3px] bg-ink-50 py-1.5 pl-1.5 pr-3 text-sm font-semibold hover:bg-ink-100 [&::-webkit-details-marker]:hidden" aria-label="Account menu">
                   <span className="grid size-8 place-items-center rounded-full bg-brand-100 text-brand-800"><Icon name="user" size={16} /></span>
                   <span className="hidden max-w-32 truncate sm:inline">{user.name}</span>
                   <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" className="text-ink-500 transition-transform [details[open]_&]:rotate-180"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -61,9 +61,9 @@ export async function Header() {
               </MenuDetails>
             </>
           ) : (
-            <Link href="/login" className={`inline-flex h-11 items-center rounded-full bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700 ${demoMode ? "opacity-90" : ""}`}>Log in</Link>
+            <Link href="/login" className={`fd-btn inline-flex h-11 items-center whitespace-nowrap rounded-[3px] bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700 ${demoMode ? "opacity-90" : ""}`}>Log in</Link>
           )}
-          <MenuDetails className="relative md:hidden">
+          <MenuDetails className="relative lg:hidden">
             <summary className="grid size-11 cursor-pointer list-none place-items-center rounded-xl border border-ink-200" aria-label="Open menu"><Icon name="menu" size={20} /></summary>
             <div className="absolute right-0 z-20 mt-2 w-64 rounded-2xl bg-white p-2 shadow-xl ring-1 ring-ink-100">
               {NAV.map((n) => (

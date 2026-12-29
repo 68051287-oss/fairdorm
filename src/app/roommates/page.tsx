@@ -121,7 +121,7 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
 
   return (
     <>
-    <PageHero title="Find a roommate" right={user?.studentVerified ? <a href="#post" className="inline-flex h-12 items-center gap-2 rounded-full bg-brand-600 px-6 font-semibold text-white hover:bg-brand-700">Post my profile</a> : null}>
+    <PageHero title="Find a roommate" right={user?.studentVerified ? <a href="#post" className="fd-btn inline-flex h-12 items-center gap-2 rounded-[3px] bg-white px-6 font-semibold text-brand-900 hover:bg-brand-100">Post my profile</a> : null}>
       Split a room for two and pay half. Everyone here is a verified KMITL student. You chat and see each other’s LINE ID only after both of you accept.
     </PageHero>
     <div className="mx-auto max-w-6xl px-4 pb-10 pt-2 sm:px-6">
@@ -131,7 +131,7 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
         <div className="mt-8 rounded-3xl bg-brand-50 p-8 text-center">
           <h2 className="text-xl font-bold">Log in to see roommate posts</h2>
           <p className="mt-2 text-ink-700">Posts are only visible to signed-in students, to keep everyone safe.</p>
-          <Link href="/login?next=/roommates" className="mt-5 inline-flex h-12 items-center rounded-full bg-brand-600 px-8 font-semibold text-white">{demoMode ? "Log in (needs database)" : "Log in"}</Link>
+          <Link href="/login?next=/roommates" className="fd-btn mt-5 inline-flex h-12 items-center rounded-[3px] bg-brand-600 px-8 font-semibold text-white">{demoMode ? "Log in (needs database)" : "Log in"}</Link>
         </div>
       ) : (
         <>
@@ -151,8 +151,8 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
                     </div>
                     <form action={answerRequest} className="flex gap-2">
                       <input type="hidden" name="id" value={c.id} />
-                      <SubmitButton name="accept" value="1" pendingText="Accepting…" className="h-10 rounded-full bg-ok-600 px-5 text-sm font-semibold text-white">Accept</SubmitButton>
-                      <SubmitButton name="accept" value="0" pendingText="Declining…" className="h-10 rounded-full px-5 text-sm font-semibold ring-1 ring-ink-300">Decline</SubmitButton>
+                      <SubmitButton name="accept" value="1" pendingText="Accepting…" className="fd-btn h-10 rounded-[3px] bg-ok-600 px-5 text-sm font-semibold text-white">Accept</SubmitButton>
+                      <SubmitButton name="accept" value="0" pendingText="Declining…" className="fd-btn h-10 rounded-[3px] px-5 text-sm font-semibold ring-1 ring-ink-300">Decline</SubmitButton>
                     </form>
                   </div>
                 ))}
@@ -191,7 +191,7 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
               <label className="flex flex-col gap-1.5 text-sm font-semibold">Their budget up to (฿ / month)
                 <input type="number" name="budget" min={0} step={100} defaultValue={budget || ""} placeholder="e.g. 3500" className={field} />
               </label>
-              <button className="h-11 rounded-full bg-ink-900 font-semibold text-white">Apply</button>
+              <button className="fd-btn h-11 rounded-[3px] bg-ink-900 font-semibold text-white">Apply</button>
               <Link href="/roommates" className="text-center text-sm text-brand-700 underline underline-offset-2">Clear filters</Link>
               <p className="text-xs text-ink-600">No match scores. You decide who fits by reading their profile.</p>
             </FilterForm>
@@ -202,7 +202,7 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
                 <form key={m.id} action={closeRoommatePost} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-ink-50 p-4 text-sm">
                   <input type="hidden" name="id" value={m.id} />
                   <span>Your post <b>{m.display_name}</b> is live.</span>
-                  <SubmitButton pendingText="Closing…" className="h-9 rounded-full bg-white px-4 font-semibold ring-1 ring-ink-300">Found one · close post</SubmitButton>
+                  <SubmitButton pendingText="Closing…" className="fd-btn h-9 rounded-[3px] bg-white px-4 font-semibold ring-1 ring-ink-300">Found one · close post</SubmitButton>
                 </form>
               ))}
               <p className="text-sm text-ink-600">
@@ -264,16 +264,16 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
                         {p.mine ? (
                           <p className="rounded-2xl bg-ink-50 p-3 text-sm text-ink-600">This is your post.</p>
                         ) : req?.status === "accepted" ? (
-                          <Link href={`/roommates/chat/${req.id}`} className="flex h-11 items-center justify-center gap-2 rounded-full bg-ok-600 text-sm font-semibold text-white"><Icon name="chat" size={16} />Connected · open chat</Link>
+                          <Link href={`/roommates/chat/${req.id}`} className="fd-btn flex h-11 items-center justify-center gap-2 rounded-[3px] bg-ok-600 text-sm font-semibold text-white"><Icon name="chat" size={16} />Connected · open chat</Link>
                         ) : req?.status === "pending" ? (
-                          <p className="flex h-11 items-center justify-center gap-2 rounded-full bg-ink-50 text-sm font-semibold text-ink-600"><Icon name="dot" size={14} />Request sent · waiting for {p.display_name}</p>
+                          <p className="fd-btn flex h-11 items-center justify-center gap-2 rounded-[3px] bg-ink-50 text-sm font-semibold text-ink-600"><Icon name="dot" size={14} />Request sent · waiting for {p.display_name}</p>
                         ) : req?.status === "declined" ? (
-                          <p className="flex h-11 items-center justify-center rounded-full bg-ink-50 text-sm text-ink-600">Not available</p>
+                          <p className="flex h-11 items-center justify-center rounded-[3px] bg-ink-50 text-sm text-ink-600">Not available</p>
                         ) : user.studentVerified ? (
                           <form action={askToConnect} className="flex flex-col gap-2">
                             <input type="hidden" name="post_id" value={p.id} />
                             <CleanText as="input" name="message" maxLength={300} placeholder={`Say hi to ${p.display_name} (optional)`} aria-label={`Message to ${p.display_name}`} className="h-11 rounded-xl border border-ink-300 px-3 text-sm" />
-                            <SubmitButton pendingText="Sending…" className="h-11 rounded-full bg-brand-600 text-sm font-semibold text-white hover:bg-brand-700">Ask to connect</SubmitButton>
+                            <SubmitButton pendingText="Sending…" className="fd-btn h-11 rounded-[3px] bg-brand-600 text-sm font-semibold text-white hover:bg-brand-700">Ask to connect</SubmitButton>
                           </form>
                         ) : (
                           <p className="rounded-2xl bg-ink-50 p-3 text-sm text-ink-600">Verify as a student to connect</p>
@@ -344,7 +344,7 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
                     <label className="flex flex-col gap-1.5 text-sm font-semibold sm:col-span-2">About me
                       <CleanText name="about" rows={3} maxLength={400} className="rounded-xl border border-ink-300 p-3 font-normal" placeholder="Habits, what you are looking for" />
                     </label>
-                    <SubmitButton pendingText="Posting…" className="h-12 rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700 sm:w-fit sm:px-10">Post</SubmitButton>
+                    <SubmitButton pendingText="Posting…" className="fd-btn h-12 rounded-[3px] bg-brand-600 font-semibold text-white hover:bg-brand-700 sm:w-fit sm:px-10">Post</SubmitButton>
                   </form>
                 )}
               </section>

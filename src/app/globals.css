@@ -1,13 +1,21 @@
 @import "tailwindcss";
-@import "@fontsource/ibm-plex-sans-thai/400.css";
-@import "@fontsource/ibm-plex-sans-thai/500.css";
-@import "@fontsource/ibm-plex-sans-thai/600.css";
-@import "@fontsource/ibm-plex-sans-thai/700.css";
+/* Bai Jamjuree (Cadson Demak): one family for Thai and English, squared and a little technical */
+@import "@fontsource/bai-jamjuree/300.css";
+@import "@fontsource/bai-jamjuree/400.css";
+@import "@fontsource/bai-jamjuree/500.css";
+@import "@fontsource/bai-jamjuree/600.css";
+@import "@fontsource/bai-jamjuree/700.css";
 
 /* FairDorm Design System v3: indigo = actions, green = verified, cyan = info,
    amber = estimate / not sure yet, red = above utility cost and flags only. */
 @theme {
-  --font-sans: "IBM Plex Sans Thai", system-ui, sans-serif;
+  --font-sans: "Bai Jamjuree", system-ui, sans-serif;
+
+  /* Square corners: cards and panels are nearly sharp, like printed listings */
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 6px;
 
   --color-ink-900: #161b26;
   --color-ink-800: #232a37;
@@ -25,6 +33,7 @@
   --color-brand-700: #3730a3;
   --color-brand-600: #4f46e5;
   --color-brand-500: #6366f1;
+  --color-brand-300: #a5b4fc;
   --color-brand-200: #c7d2fe;
   --color-brand-100: #e0e7ff;
   --color-brand-50: #eef2ff;
@@ -51,6 +60,18 @@
 html { color-scheme: light; }
 body { background: #ffffff; color: var(--color-ink-900); font-family: var(--font-sans); }
 input, select, textarea { font-size: 16px; }
+h1, h2, h3 { letter-spacing: -0.01em; }
+
+/* Buttons: small caps-style labels with space between letters */
+.fd-btn { text-transform: uppercase; letter-spacing: 0.09em; font-size: 0.8125rem; font-weight: 600; }
+/* Small label above a heading, and the short line under it */
+.fd-eyebrow { text-transform: uppercase; letter-spacing: 0.22em; font-size: 0.75rem; font-weight: 600; color: var(--color-brand-700); }
+.fd-rule { display: block; width: 56px; height: 2px; background: linear-gradient(90deg, var(--color-brand-500), transparent); }
+.fd-rule-light { background: linear-gradient(90deg, var(--color-brand-200), transparent); }
+.fd-rule-c { margin-inline: auto; width: 120px; background: linear-gradient(90deg, transparent, var(--color-brand-200), transparent); }
+.fd-rule-c.fd-rule-mid { background: linear-gradient(90deg, transparent, var(--color-brand-500), transparent); }
+/* Soft shadow for cards that sit on the page without a border */
+.fd-card { box-shadow: 0 1px 2px rgb(22 27 38 / 0.06), 0 10px 28px -14px rgb(22 27 38 / 0.22); }
 :focus-visible { outline: 3px solid var(--color-brand-200); outline-offset: 2px; }
 
 @keyframes fd-bar { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
@@ -93,6 +114,10 @@ input, select, textarea { font-size: 16px; }
 .fd-stagger > *:nth-child(5) { animation-delay: 240ms; }
 .fd-stagger > *:nth-child(6) { animation-delay: 300ms; }
 .fd-stagger > *:nth-child(n + 7) { animation-delay: 340ms; }
+
+/* hero photo drifts in slowly */
+@keyframes fd-hero-zoom { from { transform: scale(1.08); } to { transform: scale(1); } }
+.fd-hero-photo { animation: fd-hero-zoom 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
 /* hero: headline first, then the search card */
 .fd-hero-text { animation: fd-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }

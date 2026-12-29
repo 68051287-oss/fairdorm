@@ -42,7 +42,7 @@ export function ReportButton({
   return (
     <details className={`fd-report group open:self-stretch ${align === "end" ? "self-end text-right" : "self-start"}`}>
       <summary
-        className={`inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full px-2 py-1 text-xs font-semibold underline-offset-2 hover:underline [&::-webkit-details-marker]:hidden ${
+        className={`inline-flex cursor-pointer list-none items-center gap-1.5 rounded-[3px] px-2 py-1 text-xs font-semibold underline-offset-2 hover:underline [&::-webkit-details-marker]:hidden ${
           tone === "dark" ? "text-white/80 hover:text-white" : "text-ink-500 hover:text-alert-700"
         }`}
       >
@@ -84,7 +84,7 @@ export function ReportButton({
           <textarea name="note" maxLength={300} rows={2} className="rounded-xl border border-ink-300 p-2.5 text-sm font-normal" placeholder="What should the admin look at?" />
         </label>
         <p className="text-xs text-ink-600">{WHAT_HAPPENS[kind]} Your name is never shown to the person you report.</p>
-        <SubmitButton pendingText="Sending…" className="h-10 rounded-full bg-alert-700 text-sm font-semibold text-white hover:bg-alert-600">Send report</SubmitButton>
+        <SubmitButton pendingText="Sending…" className="fd-btn h-10 rounded-[3px] bg-alert-700 text-sm font-semibold text-white hover:bg-alert-600">Send report</SubmitButton>
       </form>
     </details>
   );

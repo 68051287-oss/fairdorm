@@ -3,7 +3,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { getCurrentUser, demoMode } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { Icon } from "@/components/Icon";
-import { StreetMap } from "@/components/StreetMap";
+import { heroPhoto } from "@/lib/photos";
 import { UploadField } from "@/components/UploadField";
 import { requestPhoneCode, submitDorm, verifyPhoneCode } from "./actions";
 
@@ -49,16 +49,19 @@ export default async function OwnersPage({ searchParams }: PageProps<"/owners">)
 
   return (
     <div>
-      <section className="relative overflow-hidden bg-brand-50">
-        <div className="opacity-70"><StreetMap /></div>
+      <section className="relative isolate overflow-hidden bg-brand-900 text-white">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={heroPhoto(1800)} alt="" aria-hidden="true" className="fd-hero-photo absolute inset-0 -z-20 size-full object-cover opacity-40" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-brand-900 via-brand-900/90 to-brand-900/60" />
         <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:items-center">
           <div className="fd-hero-text">
-            <span className="rounded-full bg-white px-3 py-1 text-sm font-semibold text-brand-800">For dorm owners</span>
-            <h1 className="mt-4 text-4xl font-bold leading-tight sm:text-5xl">List your dorm for free. Get students who trust you.</h1>
-            <p className="mt-4 text-lg text-ink-700">Verified owners get a badge, show up when students filter by &quot;phone verified&quot;, and can reply to every review.</p>
+            <span className="fd-eyebrow !text-brand-200">For dorm owners</span>
+            <h1 className="mt-4 text-4xl font-semibold leading-tight sm:text-5xl">List your dorm for free. Get students who trust you.</h1>
+            <span className="fd-rule fd-rule-light mt-5" aria-hidden="true" />
+            <p className="mt-5 text-lg text-white/80">Verified owners get a badge, show up when students filter by &quot;phone verified&quot;, and can reply to every review.</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <a href="#start" className="inline-flex h-12 items-center rounded-full bg-brand-600 px-7 font-semibold text-white hover:bg-brand-700">Register my dorm</a>
-              {dormCount > 0 && <Link href="/owner" className="inline-flex h-12 items-center rounded-full bg-white px-7 font-semibold text-brand-800 ring-1 ring-brand-600">Go to my dashboard</Link>}
+              <a href="#start" className="fd-btn inline-flex h-12 items-center rounded-[3px] bg-brand-600 px-7 font-semibold text-white hover:bg-brand-700">Register my dorm</a>
+              {dormCount > 0 && <Link href="/owner" className="fd-btn inline-flex h-12 items-center rounded-[3px] px-7 font-semibold text-white ring-1 ring-inset ring-white/70 hover:bg-white hover:text-brand-900">Go to my dashboard</Link>}
             </div>
           </div>
           <ul className="fd-stagger grid gap-3 sm:grid-cols-2">
@@ -68,7 +71,7 @@ export default async function OwnersPage({ searchParams }: PageProps<"/owners">)
               ["bolt", "Confirm vacancy in one tap", "Every 7 days, so students only call about real rooms."],
               ["chat", "Reply to reviews", "Tell your side. Reviews can't be deleted by anyone who paid."],
             ].map(([icon, t, s]) => (
-              <li key={t} className="rounded-3xl bg-white p-5 shadow-sm">
+              <li key={t} className="rounded-3xl bg-white p-5 text-ink-900 shadow-sm">
                 <span className="grid size-10 place-items-center rounded-xl bg-brand-100 text-brand-800"><Icon name={icon} size={18} /></span>
                 <b className="mt-3 block">{t}</b>
                 <span className="text-sm text-ink-600">{s}</span>
@@ -93,7 +96,7 @@ export default async function OwnersPage({ searchParams }: PageProps<"/owners">)
         {!user ? (
           <div className="mt-5 rounded-3xl bg-ink-50 p-6">
             <p className="text-ink-700">Log in first. You can use Google or your email.</p>
-            <Link href="/login?next=/owners%23start" className="mt-4 inline-flex h-12 items-center rounded-full bg-brand-600 px-7 font-semibold text-white">{demoMode ? "Log in (needs database)" : "Log in to start"}</Link>
+            <Link href="/login?next=/owners%23start" className="fd-btn mt-4 inline-flex h-12 items-center rounded-[3px] bg-brand-600 px-7 font-semibold text-white">{demoMode ? "Log in (needs database)" : "Log in to start"}</Link>
           </div>
         ) : (
           <div className="mt-5 flex flex-col gap-4">
@@ -103,7 +106,7 @@ export default async function OwnersPage({ searchParams }: PageProps<"/owners">)
                   <label className="flex flex-1 flex-col gap-1.5 text-sm font-semibold">Phone number students will call
                     <input name="phone" type="tel" inputMode="tel" required placeholder="081 234 5678" defaultValue={phone?.phone ?? ""} className={field} />
                   </label>
-                  <SubmitButton pendingText="Sending…" className="h-12 rounded-full bg-brand-600 px-6 font-semibold text-white">Send code</SubmitButton>
+                  <SubmitButton pendingText="Sending…" className="fd-btn h-12 rounded-[3px] bg-brand-600 px-6 font-semibold text-white">Send code</SubmitButton>
                 </form>
               ) : (
                 <form action={verifyPhoneCode} className="flex flex-col gap-3">
@@ -112,7 +115,7 @@ export default async function OwnersPage({ searchParams }: PageProps<"/owners">)
                     <label className="flex flex-1 flex-col gap-1.5 text-sm font-semibold">6-digit code
                       <input name="code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required className={`${field} tracking-[0.4em]`} />
                     </label>
-                    <SubmitButton pendingText="Checking…" className="h-12 rounded-full bg-brand-600 px-6 font-semibold text-white">Verify</SubmitButton>
+                    <SubmitButton pendingText="Checking…" className="fd-btn h-12 rounded-[3px] bg-brand-600 px-6 font-semibold text-white">Verify</SubmitButton>
                   </div>
                   <Link href="/owners#start" className="text-sm font-semibold text-brand-700 underline underline-offset-2">Use another number</Link>
                 </form>
@@ -160,7 +163,7 @@ export default async function OwnersPage({ searchParams }: PageProps<"/owners">)
                   <div className="sm:col-span-2"><UploadField bucket="proofs" name="proof_path" label="Upload ownership documents" hint="A land title, house registration or rental business permit. Only admins can open them, and we delete them after checking." /></div>
                   <div className="sm:col-span-2"><UploadField bucket="dorm-photos" name="photo_path" accept="image/jpeg,image/png,image/webp" max={8} label="Dorm photos (optional)" hint="The first photo is shown in search. Add the outside, a room and the bathroom." /></div>
                   <p className="rounded-2xl bg-ink-50 p-4 text-sm text-ink-700 sm:col-span-2">An admin checks your dorm before it goes live. After that, confirm which rooms are free in your dashboard.</p>
-                  <SubmitButton pendingText="Sending…" className="h-12 rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700 sm:col-span-2 sm:w-fit sm:px-10">Send for review</SubmitButton>
+                  <SubmitButton pendingText="Sending…" className="fd-btn h-12 rounded-[3px] bg-brand-600 font-semibold text-white hover:bg-brand-700 sm:col-span-2 sm:w-fit sm:px-10">Send for review</SubmitButton>
                 </form>
               )}
             </Step>

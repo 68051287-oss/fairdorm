@@ -48,13 +48,13 @@ export default async function ChatPage({ params, searchParams }: PageProps<"/roo
         </div>
         {conn.status === "accepted" && (
           <div className="flex flex-wrap items-center gap-2">
-            {conn.other_contact && <p className="flex items-center gap-2 rounded-full bg-ok-50 px-4 py-2 text-sm text-ok-700"><Icon name="chat" size={16} />LINE: <b>{conn.other_contact}</b></p>}
+            {conn.other_contact && <p className="flex items-center gap-2 rounded-[3px] bg-ok-50 px-4 py-2 text-sm text-ok-700"><Icon name="chat" size={16} />LINE: <b>{conn.other_contact}</b></p>}
             <details className="group relative">
-              <summary className="flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-ink-600 ring-1 ring-ink-200 hover:text-alert-700 hover:ring-alert-600 [&::-webkit-details-marker]:hidden"><Icon name="x" size={14} />End chat</summary>
+              <summary className="fd-btn flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-[3px] px-3 text-sm font-semibold text-ink-600 ring-1 ring-ink-200 hover:text-alert-700 hover:ring-alert-600 [&::-webkit-details-marker]:hidden"><Icon name="x" size={14} />End chat</summary>
               <form action={endChat} className="fd-report-panel absolute right-0 z-20 mt-2 flex w-72 flex-col gap-3 rounded-2xl bg-white p-4 text-sm shadow-lg ring-1 ring-ink-200">
                 <input type="hidden" name="id" value={id} />
                 <p>End this chat with <b>{conn.other_name}</b>? You both lose the chat and each other’s LINE ID. Either of you can ask to connect again later.</p>
-                <SubmitButton pendingText="Ending…" className="h-10 rounded-full bg-alert-700 font-semibold text-white hover:bg-alert-600">End chat</SubmitButton>
+                <SubmitButton pendingText="Ending…" className="fd-btn h-10 rounded-[3px] bg-alert-700 font-semibold text-white hover:bg-alert-600">End chat</SubmitButton>
               </form>
             </details>
           </div>
@@ -95,7 +95,7 @@ export default async function ChatPage({ params, searchParams }: PageProps<"/roo
             <label className="flex flex-1 flex-col gap-1.5 text-sm font-semibold">Message
               <CleanText enterToSend autoFocus name="body" required maxLength={1000} rows={2} defaultValue={draft} className="rounded-xl border border-ink-300 p-3 font-normal" placeholder="e.g. Can I see the room on Saturday?" />
             </label>
-            <SubmitButton pendingText="Sending…" className="h-12 rounded-full bg-brand-600 px-8 font-semibold text-white hover:bg-brand-700">Send</SubmitButton>
+            <SubmitButton pendingText="Sending…" className="fd-btn h-12 rounded-[3px] bg-brand-600 px-8 font-semibold text-white hover:bg-brand-700">Send</SubmitButton>
           </form>
           <p className="-mt-3 hidden text-xs text-ink-500 [@media(pointer:fine)]:block">Press Enter to send · Shift + Enter for a new line</p>
           <p className="text-xs text-ink-600">Meet in a public place first. Never send money before seeing the room. Use Report under a message if anything makes you feel unsafe.</p>

@@ -51,7 +51,7 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">{d.name}</h1>
-          <p className="text-ink-600">{d.address} · {d.distance_m} m from campus · <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 underline underline-offset-2">Open map</a> {d.is_sample && <span className="ml-1 rounded-full bg-check-50 px-2 py-0.5 text-xs font-semibold text-check-700">Sample data</span>}{d.source_note && <span className="ml-1 rounded-full bg-check-50 px-2 py-0.5 text-xs font-semibold text-check-700">Public listing</span>}</p>
+          <p className="text-ink-600">{d.address} · {d.distance_m} m from campus · <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 underline underline-offset-2">Open map</a> {d.is_sample && <span className="ml-1 rounded-[3px] bg-check-50 px-2 py-0.5 text-xs font-semibold text-check-700">Sample data</span>}{d.source_note && <span className="ml-1 rounded-[3px] bg-check-50 px-2 py-0.5 text-xs font-semibold text-check-700">Public listing</span>}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {d.phone_verified ? <Badge>Phone verified</Badge> : <Badge kind="amb" soft>Phone not verified</Badge>}
@@ -211,9 +211,9 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
               <div className="rounded-2xl bg-ink-50 px-4 py-3 text-sm text-ink-700">The owner hasn&apos;t confirmed vacancy in the last 7 days.</div>
             )}
             {d.phone_verified && d.phone ? (
-              <a href={`tel:${d.phone.replace(/[^0-9+]/g, "")}`} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700"><Icon name="phone" size={18} />Call owner · {d.phone}</a>
+              <a href={`tel:${d.phone.replace(/[^0-9+]/g, "")}`} className="fd-btn inline-flex h-12 items-center justify-center gap-2 rounded-[3px] bg-brand-600 font-semibold text-white hover:bg-brand-700"><Icon name="phone" size={18} />Call owner · {d.phone}</a>
             ) : (
-              <span className="inline-flex h-12 items-center justify-center rounded-full bg-ink-100 font-semibold text-ink-500">Phone not verified yet</span>
+              <span className="fd-btn inline-flex h-12 items-center justify-center rounded-[3px] bg-ink-100 font-semibold text-ink-500">Phone not verified yet</span>
             )}
             <form action={reportCantReach} className="flex flex-col gap-2">
               <input type="hidden" name="dorm_id" value={d.id} />
@@ -222,7 +222,7 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
                 <div className="mt-3 flex flex-col gap-2">
                   <label className="text-sm font-semibold" htmlFor="note">What happened? (optional)</label>
                   <textarea id="note" name="note" rows={2} maxLength={300} className="rounded-xl border border-ink-300 p-3" placeholder="e.g. called 3 times, no answer" />
-                  <SubmitButton pendingText="Sending…" className="h-11 rounded-full bg-white font-semibold text-alert-700 ring-1 ring-alert-700 hover:bg-alert-50">Send report</SubmitButton>
+                  <SubmitButton pendingText="Sending…" className="fd-btn h-11 rounded-[3px] bg-white font-semibold text-alert-700 ring-1 ring-alert-700 hover:bg-alert-50">Send report</SubmitButton>
                   <span className="text-xs text-ink-600">You need to log in. After 3 reports in 30 days, we ask the owner to verify their phone again.</span>
                 </div>
               </details>
@@ -233,7 +233,7 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
           <div className="flex flex-col gap-3 rounded-3xl p-6 ring-1 ring-ink-200">
             <b className="text-lg">Lived here?</b>
             <p className="text-sm text-ink-700">Verified tenants can add their real costs and write an anonymous review.</p>
-            <Link href={`/dorms/${d.id}/review`} className="inline-flex h-11 items-center justify-center rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700">Write a review</Link>
+            <Link href={`/dorms/${d.id}/review`} className="fd-btn inline-flex h-11 items-center justify-center rounded-[3px] bg-brand-600 font-semibold text-white hover:bg-brand-700">Write a review</Link>
             <Link href={`/account?dorm=${d.id}`} className="text-center text-sm font-semibold text-brand-700 underline underline-offset-2">Not verified yet? Verify my stay</Link>
           </div>
         </aside>

@@ -46,7 +46,7 @@ export function ReceiptCard({ d, tariff }: { d: DormListItem; tariff?: Tariff })
 
         {label && (
           <p className="fd-line-cell mt-2 text-sm" style={{ ["--i" as string]: 4 }}>
-            <span className={`rounded-full px-2.5 py-1 font-semibold ${label.kind === "ok" ? "bg-ok-50 text-ok-700" : label.kind === "red" ? "bg-alert-50 text-alert-700" : "bg-check-50 text-check-700"}`}>Electricity: {label.text}</span>
+            <span className={`rounded-[3px] px-2.5 py-1 font-semibold ${label.kind === "ok" ? "bg-ok-50 text-ok-700" : label.kind === "red" ? "bg-alert-50 text-alert-700" : "bg-check-50 text-check-700"}`}>Electricity: {label.text}</span>
           </p>
         )}
 

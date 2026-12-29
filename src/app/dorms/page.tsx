@@ -34,11 +34,11 @@ export default async function DormsPage({ searchParams }: PageProps<"/dorms">) {
       crumb={<><Link href="/" className="underline underline-offset-2">Home</Link> / Dorms</>}
       title={`Dorms near ${uni?.short_name ?? "campus"}`}
       right={
-        <div className="flex w-[min(100vw-2rem,460px)] items-center gap-2 rounded-full bg-white p-1.5 pl-4 shadow-lg ring-1 ring-ink-100 focus-within:ring-2 focus-within:ring-brand-600">
+        <div className="flex w-[min(100vw-2rem,460px)] items-center gap-2 rounded-[3px] bg-white p-1.5 pl-4 text-ink-900 shadow-lg ring-1 ring-ink-100 focus-within:ring-2 focus-within:ring-brand-600">
           <Icon name="search" size={18} className="shrink-0 text-ink-500" />
           <input form="dorm-filters" name="q" type="search" list="dorm-names" defaultValue={f.q} placeholder="Search a dorm name or area" aria-label="Search a dorm name or area" className="h-10 min-w-0 flex-1 bg-transparent outline-none focus-visible:outline-none" />
           <datalist id="dorm-names">{all.map((d) => <option key={d.id} value={d.name} />)}</datalist>
-          <button form="dorm-filters" className="h-10 shrink-0 rounded-full bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700">Search</button>
+          <button form="dorm-filters" className="fd-btn h-10 shrink-0 rounded-[3px] bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700">Search</button>
         </div>
       }
     >
@@ -66,7 +66,7 @@ export default async function DormsPage({ searchParams }: PageProps<"/dorms">) {
               <option value="rating">Best reviewed</option>
             </select>
           </label>
-          <button className="h-12 rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700">Apply filters</button>
+          <button className="fd-btn h-12 rounded-[3px] bg-brand-600 font-semibold text-white hover:bg-brand-700">Apply filters</button>
           <Link href={`/dorms?university=${f.university}`} className="text-center text-sm text-brand-700 underline underline-offset-2">Clear all</Link>
         </FilterForm>
 
