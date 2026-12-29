@@ -65,9 +65,15 @@ export async function searchDorms(f: DormFilters): Promise<DormListItem[]> {
     items = items.filter((d) => norm(`${d.name} ${d.address ?? ""}`).includes(q));
   }
   const key = f.sort ?? "real";
-  // Dorms with 3+ "can't reach the owner" reports in 30 days go to the bottom until the owner verifies again
+  // Order in groups, then by the chosen sort inside each group:
+  // 0 phone-verified owner with rooms confirmed free in the last 7 days
+  // 1 phone-verified owner, vacancy not confirmed
+  // 2 not verified (public listings, phone not verified)
+  // 3 3+ "can't reach the owner" reports in 30 days, until the owner verifies again
+  const freshVacancy = (d: DormListItem) => d.rooms_available > 0 && !!d.vacancy_confirmed_at && now - new Date(d.vacancy_confirmed_at).getTime() <= 7 * 86_400_000;
+  const group = (d: DormListItem) => (d.reach >= 3 ? 3 : !d.phone_verified || d.source_note ? 2 : freshVacancy(d) ? 0 : 1);
   items.sort((a, b) =>
-    Number(a.reach >= 3) - Number(b.reach >= 3) ||
+    group(a) - group(b) ||
     (key === "distance" ? (a.distance_m ?? 1e9) - (b.distance_m ?? 1e9) : key === "rating" ? (b.rating ?? 0) - (a.rating ?? 0) : (a.cost?.total ?? a.rent_min) - (b.cost?.total ?? b.rent_min))
   );
   return items;
