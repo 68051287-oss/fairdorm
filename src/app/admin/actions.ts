@@ -19,11 +19,13 @@ export async function decideVerification(formData: FormData) {
   const status = String(formData.get("status"));
   if (!["approved", "needs_proof", "rejected"].includes(status)) return;
   const { sb, uid } = await adminClient();
-  const { data: v } = await sb.from("verifications").update({ status, decided_by: uid, decided_at: new Date().toISOString() }).eq("id", id).select("user_id, kind, dorm_id, proof_path").maybeSingle();
-  // The document is only needed for the check: delete it once a final decision is made
-  if (v?.proof_path && status !== "needs_proof") {
-    await sb.storage.from("proofs").remove([v.proof_path]);
-    await sb.from("verifications").update({ proof_path: null }).eq("id", id);
+  const { data: v } = await sb.from("verifications").update({ status, decided_by: uid, decided_at: new Date().toISOString() }).eq("id", id).select("*").maybeSingle();
+  // The documents are only needed for the check: delete them once a final decision is made
+  const paths: string[] = Array.from(new Set([...(v?.proof_paths ?? []), ...(v?.proof_path ? [v.proof_path] : [])]));
+  if (paths.length && status !== "needs_proof") {
+    await sb.storage.from("proofs").remove(paths);
+    const { error } = await sb.from("verifications").update({ proof_path: null, proof_paths: [] }).eq("id", id);
+    if (error) await sb.from("verifications").update({ proof_path: null }).eq("id", id);
   }
   if (status === "approved" && v?.user_id) {
     await sb.from("profiles").update({ role: v.kind === "owner" ? "owner" : "tenant" }).eq("id", v.user_id).neq("role", "admin");

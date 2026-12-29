@@ -123,7 +123,7 @@ export async function getAdminData(): Promise<{ queue: Verification[]; flags: Re
     return { queue: demo.demoVerifications, flags: demo.demoFlags, tariffs: demo.demoTariffs, counts: { dorms: demo.demoDorms.length, reviews: demo.demoReviews.length, reports: demo.demoCosts.reduce((a, c) => a + c.reports, 0) } };
   const sb = await createClient();
   const [{ data: queue }, { data: flags }, tariffs, d, r, c] = await Promise.all([
-    sb.from("verifications").select("id, dorm_id, kind, status, checks, note, proof_path, created_at, dorms(name)").in("status", ["pending", "needs_proof"]).order("created_at"),
+    sb.from("verifications").select("*, dorms(name)").in("status", ["pending", "needs_proof"]).order("created_at"),
     sb.from("dorm_reach_flags").select("dorm_id, reports_30d"),
     getTariffs(),
     sb.from("dorms").select("id", { count: "exact", head: true }),
@@ -135,9 +135,9 @@ export async function getAdminData(): Promise<{ queue: Verification[]; flags: Re
   const withUrls = await Promise.all(
     (queue ?? []).map(async (v) => {
       const row = v as unknown as Verification;
-      let proof_url: string | null = null;
-      if (row.proof_path) proof_url = (await sb.storage.from("proofs").createSignedUrl(row.proof_path, 600)).data?.signedUrl ?? null;
-      return { ...row, proof_url, dorm_name: nameOf(v as Row) };
+      const paths = Array.from(new Set([...(row.proof_paths ?? []), ...(row.proof_path ? [row.proof_path] : [])]));
+      const proof_urls = (await Promise.all(paths.map(async (p) => (await sb.storage.from("proofs").createSignedUrl(p, 600)).data?.signedUrl ?? null))).filter((u): u is string => Boolean(u));
+      return { ...row, proof_urls, dorm_name: nameOf(v as Row) };
     })
   );
   return {

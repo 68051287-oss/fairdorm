@@ -73,7 +73,8 @@ npm run dev
 4. New query อีกอัน > วางทั้งไฟล์ `supabase/update-2.sql` > Run (รูมเมท, เจ้าของหอ, Demo tools)
 5. New query อีกอัน > วางทั้งไฟล์ `supabase/update-3.sql` > Run (อัปโหลดเอกสารและรูป, เช็กสัญญา, รายงานรีวิว)
 6. New query อีกอัน > วางทั้งไฟล์ `supabase/update-4.sql` > Run (หอจริงรอบ สจล. 8 แห่งจากประกาศสาธารณะ ไม่มีรีวิวหรือบิลปลอม)
-7. ไปที่ **Project Settings > API** คัดลอก **Project URL** และ **anon / publishable key**
+7. New query อีกอัน > วางทั้งไฟล์ `supabase/update-5.sql` > Run (อัปโหลดได้หลายไฟล์ และลบไฟล์ที่ใส่ผิด)
+8. ไปที่ **Project Settings > API** คัดลอก **Project URL** และ **anon / publishable key**
 
 > แพ็กเกจฟรีของ Supabase จะหยุดโปรเจกต์ชั่วคราวถ้าไม่มีคนใช้ 7 วัน ถ้าโดนหยุด กด Restore ในหน้า Supabase ได้
 

@@ -81,7 +81,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                   <td className="p-3 font-semibold">{v.kind === "tenant" ? "Tenant proof" : "Owner documents"}{v.status === "needs_proof" && <div className="mt-1"><Badge small soft kind="amb">Needs extra proof</Badge></div>}</td>
                   <td className="p-3">{v.dorm_name}</td>
                   <td className="p-3">{Object.entries(v.checks).map(([k, ok]) => <span key={k} className="mr-2 whitespace-nowrap">{CHECK_LABEL[k] ?? k} {ok === true ? "✓" : ok === false ? "✗" : "?"}</span>)}</td>
-                  <td className="p-3 text-ink-700">{v.note}{v.proof_url ? <a href={v.proof_url} target="_blank" rel="noopener noreferrer" className="mt-1 block font-semibold text-brand-700 underline underline-offset-2">Open document</a> : <span className="mt-1 block text-xs text-ink-500">No document uploaded</span>}</td>
+                  <td className="p-3 text-ink-700">{v.note}{v.proof_urls?.length ? <span className="mt-1 flex flex-wrap gap-x-3">{v.proof_urls.map((u, i) => <a key={u} href={u} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 underline underline-offset-2">Open document{v.proof_urls!.length > 1 ? ` ${i + 1}` : ""}</a>)}</span> : <span className="mt-1 block text-xs text-ink-500">No document uploaded</span>}</td>
                   <td className="p-3">
                     <form action={decideVerification} className="flex flex-wrap gap-2">
                       <input type="hidden" name="id" value={v.id} />

@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient, hasSupabase } from "@/lib/supabase/server";
-import { photoUrlFrom } from "@/lib/uploads";
+import { ownPaths, photoUrlsFrom } from "@/lib/uploads";
 
 async function signedIn() {
   if (!hasSupabase) redirect("/owners?error=demo");
@@ -46,6 +46,8 @@ export async function submitDorm(formData: FormData) {
   if (!name || !rentMin) redirect("/owners?verified=1&error=dorm#start");
 
   const travel = String(formData.get("walk_min") ?? "") ? [{ place: "KMITL front gate", time: `${int(formData.get("walk_min"), 0, 120)} min walk` }] : [];
+  const photos = photoUrlsFrom(sb, uid, formData.getAll("photo_path"));
+  const proofs = ownPaths(uid, formData.getAll("proof_path"));
   const { data: dorm, error } = await sb
     .from("dorms")
     .insert({
@@ -67,21 +69,24 @@ export async function submitDorm(formData: FormData) {
       licensed_dormitory: formData.get("licensed") === "yes",
       utility_cost_per_unit: rate(formData.get("utility_cost"), 50),
       travel,
-      photo_url: photoUrlFrom(sb, uid, String(formData.get("photo_path") ?? "")),
+      photo_url: photos[0] ?? null,
     })
     .select("id")
     .single();
+  if (dorm && photos.length) await sb.from("dorms").update({ photo_urls: photos }).eq("id", dorm.id);
   if (error || !dorm) redirect("/owners?verified=1&error=save#start");
 
-  await sb.from("verifications").insert({
+  const row = {
     user_id: uid,
     dorm_id: dorm.id,
     kind: "owner",
     status: "pending",
     checks: { phone: true, documents: null, pin: null },
-    proof_path: String(formData.get("proof_path") ?? "").startsWith(`${uid}/`) ? String(formData.get("proof_path")).slice(0, 200) : null,
+    proof_path: proofs[0] ?? null,
     note: `New dorm: ${name}. Documents: ${String(formData.get("proof") ?? "Land title or house registration").slice(0, 60)}`,
-  });
+  };
+  const { error: vErr } = await sb.from("verifications").insert({ ...row, proof_paths: proofs });
+  if (vErr) await sb.from("verifications").insert(row); // database not updated to update-5 yet
   revalidatePath("/owner");
   redirect("/owner?submitted=1");
 }

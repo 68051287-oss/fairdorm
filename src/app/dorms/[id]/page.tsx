@@ -19,6 +19,7 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
   const [data, tariffs, unis] = await Promise.all([getDorm(id), getTariffs(), getUniversities()]);
   if (!data) notFound();
   const { dorm: d, cost, reviews, reach } = data;
+  const photos: string[] = d.photo_urls?.length ? d.photo_urls : d.photo_url ? [d.photo_url] : [];
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${d.name} ${d.address ?? ""}`)}`;
   const uni = unis.find((u) => u.id === d.university_id);
   const provider = uni?.utility_provider ?? "MEA";
@@ -71,12 +72,26 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
         </div>
       )}
       <div className="mt-6 grid gap-3 md:h-[380px] md:grid-cols-[2fr_1fr]">
-        <PhotoBox className="rounded-3xl md:aspect-auto md:h-full" label={`${d.name} main photo`} src={d.photo_url} />
+        <PhotoBox className="rounded-3xl md:aspect-auto md:h-full" label={`${d.name} main photo`} src={photos[0]} />
         <div className="hidden grid-rows-2 gap-3 md:grid">
-          <div className="rounded-3xl bg-brand-50" aria-hidden="true" />
-          <div className="rounded-3xl bg-ink-50" aria-hidden="true" />
+          {[1, 2].map((i) =>
+            photos[i] ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={i} src={photos[i]} alt={`${d.name} photo ${i + 1}`} className="h-full min-h-0 w-full rounded-3xl object-cover" />
+            ) : (
+              <div key={i} className={`rounded-3xl ${i === 1 ? "bg-brand-50" : "bg-ink-50"}`} aria-hidden="true" />
+            )
+          )}
         </div>
       </div>
+      {photos.length > 3 && (
+        <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
+          {photos.slice(3).map((u, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={u} src={u} alt={`${d.name} photo ${i + 4}`} className="h-28 w-40 shrink-0 rounded-2xl object-cover" />
+          ))}
+        </div>
+      )}
 
       <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_340px]">
         <div className="flex flex-col gap-8">

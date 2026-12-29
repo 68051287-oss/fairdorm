@@ -29,6 +29,7 @@ export type Dorm = {
   travel: Travel[];
   is_sample: boolean;
   photo_url?: string | null;
+  photo_urls?: string[] | null;
   source_note?: string | null;
   source_url?: string | null;
 };
@@ -82,6 +83,8 @@ export type Verification = {
   note: string | null;
   proof_path?: string | null;
   proof_url?: string | null;
+  proof_paths?: string[] | null;
+  proof_urls?: string[];
   created_at: string;
 };
 

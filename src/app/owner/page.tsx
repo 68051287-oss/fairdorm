@@ -4,13 +4,14 @@ import { redirect } from "next/navigation";
 import { getCurrentUser, demoMode } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { Badge, Stars } from "@/components/Badge";
+import { Icon } from "@/components/Icon";
 import { avg, baht, vacancyStatus } from "@/lib/labels";
 import type { Dorm, Review } from "@/lib/types";
-import { confirmVacancy, replyToReview, updatePhoto, updatePrices } from "./actions";
+import { confirmVacancy, removePhoto, replyToReview, updatePhoto, updatePrices } from "./actions";
 import { UploadField } from "@/components/UploadField";
 
 type OwnerDorm = Dorm & { status: "draft" | "published" | "hidden" };
-const SAVED: Record<string, string> = { vacancy: "Vacancy confirmed. Students see it as confirmed today.", price: "Prices saved.", reply: "Reply posted.", photo: "Photo updated.", nophoto: "Choose a photo and wait for \"Uploaded\" before saving." };
+const SAVED: Record<string, string> = { vacancy: "Vacancy confirmed. Students see it as confirmed today.", price: "Prices saved.", reply: "Reply posted.", photo: "Photos saved.", photo_removed: "Photo removed.", nophoto: "Choose a photo and wait for \"Uploaded\" before saving." };
 const field = "h-11 rounded-xl border border-ink-300 bg-white px-3 font-normal";
 
 export default async function OwnerDashboard({ searchParams }: PageProps<"/owner">) {
@@ -55,6 +56,7 @@ export default async function OwnerDashboard({ searchParams }: PageProps<"/owner
           const rs = reviews.filter((r) => r.dorm_id === d.id);
           const rating = avg(rs);
           const stale = !v.confirmed;
+          const photos: string[] = d.photo_urls?.length ? d.photo_urls : d.photo_url ? [d.photo_url] : [];
           return (
             <section key={d.id} id={`d-${d.id}`} className="scroll-mt-6 rounded-3xl p-6 ring-1 ring-ink-200">
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -88,13 +90,32 @@ export default async function OwnerDashboard({ searchParams }: PageProps<"/owner
               </form>
 
               <details className="mt-4 rounded-2xl ring-1 ring-ink-200">
-                <summary className="cursor-pointer p-4 font-semibold">Dorm photo</summary>
-                <form action={updatePhoto} className="flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-end">
-                  <input type="hidden" name="dorm_id" value={d.id} />
-                  {d.photo_url && <img src={d.photo_url} alt="" className="h-24 w-32 rounded-xl object-cover" />}
-                  <div className="flex-1"><UploadField bucket="dorm-photos" name="photo_path" accept="image/jpeg,image/png,image/webp" label={d.photo_url ? "Replace photo" : "Add a photo"} /></div>
-                  <SubmitButton className="h-11 rounded-full bg-ink-900 px-6 font-semibold text-white">Save photo</SubmitButton>
-                </form>
+                <summary className="cursor-pointer p-4 font-semibold">Dorm photos{photos.length ? ` · ${photos.length}` : ""}</summary>
+                <div className="flex flex-col gap-4 px-4 pb-4">
+                  {photos.length > 0 && (
+                    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                      {photos.map((url, i) => (
+                        <li key={url} className="relative overflow-hidden rounded-xl ring-1 ring-ink-200">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={url} alt={`${d.name} photo ${i + 1}`} className="aspect-[4/3] w-full object-cover" />
+                          {i === 0 && <span className="absolute bottom-0 left-0 rounded-tr-lg bg-ink-800 px-2 py-1 text-xs font-semibold text-white">Main photo</span>}
+                          <form action={removePhoto} className="absolute right-1.5 top-1.5">
+                            <input type="hidden" name="dorm_id" value={d.id} />
+                            <input type="hidden" name="url" value={url} />
+                            <SubmitButton pendingText="" title="Remove photo" className="size-8 rounded-full bg-white text-ink-900 shadow ring-1 ring-ink-200 hover:bg-alert-50 hover:text-alert-700"><Icon name="x" size={16} /><span className="sr-only">Remove photo {i + 1}</span></SubmitButton>
+                          </form>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {photos.length < 8 && (
+                    <form action={updatePhoto} className="flex flex-col gap-3">
+                      <input type="hidden" name="dorm_id" value={d.id} />
+                      <UploadField bucket="dorm-photos" name="photo_path" accept="image/jpeg,image/png,image/webp" max={8 - photos.length} label={photos.length ? "Add more photos" : "Add photos"} hint="The first photo is the one shown in search." />
+                      <SubmitButton className="h-11 self-start rounded-full bg-ink-900 px-6 font-semibold text-white">Save photos</SubmitButton>
+                    </form>
+                  )}
+                </div>
               </details>
 
               <details className="mt-3 rounded-2xl ring-1 ring-ink-200">

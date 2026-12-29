@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient, hasSupabase } from "@/lib/supabase/server";
-import { photoUrlFrom } from "@/lib/uploads";
+import { photoUrlsFrom } from "@/lib/uploads";
 
 // The database only lets owners change their own dorm, and never its status or badges.
 async function ownerClient() {
@@ -72,9 +72,33 @@ export async function replyToReview(formData: FormData) {
 export async function updatePhoto(formData: FormData) {
   const id = idOf(formData);
   const { sb, uid } = await ownerClient();
-  const url = photoUrlFrom(sb, uid, String(formData.get("photo_path") ?? ""));
-  if (url) await sb.from("dorms").update({ photo_url: url }).eq("id", id).eq("owner_id", uid);
+  const added = photoUrlsFrom(sb, uid, formData.getAll("photo_path"));
+  if (added.length) {
+    const { data } = await sb.from("dorms").select("photo_urls, photo_url").eq("id", id).eq("owner_id", uid).maybeSingle();
+    const current: string[] = data?.photo_urls?.length ? data.photo_urls : data?.photo_url ? [data.photo_url] : [];
+    const all = [...current, ...added].slice(0, 8);
+    const { error } = await sb.from("dorms").update({ photo_urls: all, photo_url: all[0] }).eq("id", id).eq("owner_id", uid);
+    if (error) await sb.from("dorms").update({ photo_url: all[0] }).eq("id", id).eq("owner_id", uid); // before update-5
+  }
   revalidatePath("/owner");
   revalidatePath(`/dorms/${id}`);
-  redirect(`/owner?saved=${url ? "photo" : "nophoto"}#d-${id}`);
+  redirect(`/owner?saved=${added.length ? "photo" : "nophoto"}#d-${id}`);
+}
+
+export async function removePhoto(formData: FormData) {
+  const id = idOf(formData);
+  const url = String(formData.get("url") ?? "");
+  const { sb, uid } = await ownerClient();
+  const { data } = await sb.from("dorms").select("photo_urls, photo_url").eq("id", id).eq("owner_id", uid).maybeSingle();
+  const current: string[] = data?.photo_urls?.length ? data.photo_urls : data?.photo_url ? [data.photo_url] : [];
+  const rest = current.filter((u) => u !== url);
+  const { error } = await sb.from("dorms").update({ photo_urls: rest, photo_url: rest[0] ?? null }).eq("id", id).eq("owner_id", uid);
+  if (error) await sb.from("dorms").update({ photo_url: rest[0] ?? null }).eq("id", id).eq("owner_id", uid);
+  // delete the file too, when it is in the owner's own folder
+  const marker = "/object/public/dorm-photos/";
+  const path = url.includes(marker) ? decodeURIComponent(url.split(marker)[1] ?? "") : "";
+  if (path.startsWith(`${uid}/`)) await sb.storage.from("dorm-photos").remove([path]);
+  revalidatePath("/owner");
+  revalidatePath(`/dorms/${id}`);
+  redirect(`/owner?saved=photo_removed#d-${id}`);
 }
