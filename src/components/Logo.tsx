@@ -10,7 +10,7 @@ export function Logo({ dark = false }: { dark?: boolean }) {
       </span>
       <span className="flex flex-col leading-none">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={dark ? "/brand/fairdorm-wordmark-light.png" : "/brand/fairdorm-wordmark-dark.png"} alt="fairdorm" width={780} height={164} className="h-[22px] w-auto sm:h-6" />
+        <img src={dark ? "/brand/fairdorm-wordmark-light.png" : "/brand/fairdorm-wordmark-dark.png"} alt="fairdorm" width={780} height={164} className="h-[22px] w-auto max-w-none self-start object-contain sm:h-6" />
         <span className={`mt-1.5 hidden text-[9px] sm:block font-medium uppercase tracking-[0.42em] ${dark ? "text-brand-200" : "text-ink-500"}`}>{t("Real rent · real reviews")}</span>
       </span>
     </Link>
