@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import { isRude } from "@/lib/moderation";
 import { revalidatePath } from "next/cache";
 import { createClient, hasSupabase } from "@/lib/supabase/server";
 import { photoUrlsFrom } from "@/lib/uploads";
@@ -62,8 +63,11 @@ export async function replyToReview(formData: FormData) {
   const review = String(formData.get("review_id") ?? "");
   const dorm = idOf(formData);
   if (!/^[0-9a-f-]{36}$/i.test(review)) redirect("/owner");
+  const reply = String(formData.get("reply") ?? "");
+  if (isRude(reply)) redirect(`/owner?error=rude#d-${dorm}`);
   const { sb } = await ownerClient();
-  await sb.rpc("owner_reply", { review, reply: String(formData.get("reply") ?? "") });
+  const { error } = await sb.rpc("owner_reply", { review, reply });
+  if (error?.message?.includes("FD_RUDE")) redirect(`/owner?error=rude#d-${dorm}`);
   revalidatePath("/owner");
   revalidatePath(`/dorms/${dorm}`);
   redirect(`/owner?saved=reply#d-${dorm}`);

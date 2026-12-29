@@ -91,3 +91,17 @@ export async function saveLeaseCheck(formData: FormData) {
   revalidatePath(`/dorms/${id}`);
   redirect("/admin?done=lease#lease");
 }
+
+// Reported content: remove it for good (a strike for the author) or put it back
+export async function decideReport(formData: FormData) {
+  const kind = String(formData.get("kind"));
+  const target = String(formData.get("target") ?? "");
+  const photo = String(formData.get("photo") ?? "") || null;
+  const remove = formData.get("decision") === "remove";
+  if (!["review", "reply", "dorm_photo", "roommate_post", "message"].includes(kind) || !/^[0-9a-f-]{36}$/i.test(target)) return;
+  const { sb } = await adminClient();
+  await sb.rpc("decide_report", { k: kind, target, pic: photo, remove });
+  revalidatePath("/admin");
+  revalidatePath("/roommates");
+  redirect(`/admin?done=${remove ? "report_removed" : "report_kept"}#reports`);
+}

@@ -30,6 +30,7 @@ export type Dorm = {
   is_sample: boolean;
   photo_url?: string | null;
   photo_urls?: string[] | null;
+  hidden_photos?: string[] | null;
   source_note?: string | null;
   source_url?: string | null;
 };

@@ -6,7 +6,8 @@ import { avg, baht, baht2, categoryAverages, depositStat, electricityLabel, leas
 import { Badge, Stars } from "@/components/Badge";
 import { PhotoBox } from "@/components/DormCard";
 import { Icon } from "@/components/Icon";
-import { reportCantReach, reportReview } from "./actions";
+import { reportCantReach } from "./actions";
+import { ReportButton, ReportNotice } from "@/components/ReportButton";
 
 function LabelBadge({ l }: { l: UtilityLabel | null }) {
   if (!l) return null;
@@ -45,6 +46,7 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <ReportNotice value={sp.report} />
       <p className="text-sm text-ink-600"><Link href="/" className="underline underline-offset-2">Home</Link> / <Link href={`/dorms?university=${d.university_id}`} className="underline underline-offset-2">Dorms near {uni?.short_name}</Link> / {d.name}</p>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -90,6 +92,11 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
             // eslint-disable-next-line @next/next/no-img-element
             <img key={u} src={u} alt={`${d.name} photo ${i + 4}`} className="h-28 w-40 shrink-0 rounded-2xl object-cover" />
           ))}
+        </div>
+      )}
+      {photos.length > 0 && (
+        <div className="mt-2 flex justify-end">
+          <ReportButton kind="dorm_photo" target={d.id} back={`/dorms/${d.id}`} photos={photos} label="Report a photo" />
         </div>
       )}
 
@@ -144,7 +151,6 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
           </section>
 
           <section id="reviews" className="rounded-3xl p-6 ring-1 ring-ink-200">
-            {sp.flagged === "1" && <p className="mb-4 rounded-xl bg-info-50 p-3 text-sm text-info-700">Thanks. An admin will check that review.</p>}
             {sp.reviewed === "1" && <p role="status" className="mb-4 rounded-xl bg-ok-50 p-3 text-sm text-ok-700">Thanks. Your review and monthly cost are posted.</p>}
             <h2 className="text-xl font-bold">Reviews from verified tenants</h2>
             {reviews.length ? (
@@ -171,12 +177,12 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
                       </div>
                       <p className="text-[15px] leading-relaxed text-ink-700">{r.body}</p>
                       <div>{r.deposit_returned === true && <Badge small soft>Deposit returned in {r.deposit_days} days</Badge>}{r.deposit_returned === false && <Badge small kind="amb" soft>Deposit not returned</Badge>}</div>
-                      {r.owner_reply && <div className="ml-6 rounded-2xl bg-info-50 p-4 text-sm"><b className="text-info-700">Owner reply</b><br />{r.owner_reply}</div>}
-                      <form action={reportReview} className="self-end">
-                        <input type="hidden" name="dorm_id" value={d.id} />
-                        <input type="hidden" name="review_id" value={r.id} />
-                        <SubmitButton className="text-xs font-semibold text-ink-500 underline underline-offset-2 hover:text-alert-700"title="Report personal data, threats or spam">Report review</SubmitButton>
-                      </form>
+                      {r.owner_reply && (
+                        <div className="ml-6 flex flex-col rounded-2xl bg-info-50 p-4 text-sm"><b className="text-info-700">Owner reply</b>{r.owner_reply}
+                          <ReportButton kind="reply" target={r.id} back={`/dorms/${d.id}#reviews`} label="Report reply" />
+                        </div>
+                      )}
+                      <ReportButton kind="review" target={r.id} back={`/dorms/${d.id}#reviews`} label="Report review" />
                     </article>
                   ))}
                 </div>

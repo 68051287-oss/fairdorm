@@ -82,7 +82,8 @@ input, select, textarea { font-size: 16px; }
 @keyframes fd-float-in { from { opacity: 0; transform: translateY(20px) scale(0.98); } to { opacity: 1; transform: none; } }
 
 /* each page fades up a little when you arrive */
-.fd-page { animation: fd-rise 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+/* "backwards", not "both": a finished animation must not pin the page in place, or the toast below would scroll away */
+.fd-page { animation: fd-rise 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
 
 /* lists of cards arrive one after another */
 .fd-stagger > * { animation: fd-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
@@ -114,4 +115,15 @@ button:active { transform: scale(0.97); }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
   .fd-lift:hover, .group:hover .fd-zoom, button:active { transform: none; }
   .fd-receipt, .fd-receipt:hover { rotate: 0deg; }
+}
+
+/* Report form opens in place; the "thanks" toast slides up, then leaves after 7 seconds */
+@keyframes fd-pop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+.fd-report[open] .fd-report-panel { animation: fd-pop 0.18s ease-out; }
+@keyframes fd-toast-in { from { opacity: 0; transform: translate(-50%, 12px); } }
+@keyframes fd-toast-out { to { opacity: 0; visibility: hidden; } }
+.fd-toast { animation: fd-toast-in 0.3s ease-out, fd-toast-out 0.4s ease-in 7s forwards; }
+@media (prefers-reduced-motion: reduce) {
+  /* no sliding, but the toast still goes away by itself */
+  .fd-toast { animation: fd-toast-out 0.01ms linear 7s forwards !important; }
 }

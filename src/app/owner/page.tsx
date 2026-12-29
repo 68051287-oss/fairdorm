@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { CleanText } from "@/components/CleanText";
+import { RUDE_MESSAGE } from "@/lib/moderation";
 import { PageHero } from "@/components/PageHero";
 import { SubmitButton } from "@/components/SubmitButton";
 import { redirect } from "next/navigation";
@@ -38,6 +40,7 @@ export default async function OwnerDashboard({ searchParams }: PageProps<"/owner
 
       {sp.submitted === "1" && <p role="status" className="mt-6 rounded-2xl bg-ok-50 p-4 text-sm text-ok-700">Sent. An admin will check your documents, then your dorm goes live.</p>}
       {typeof sp.saved === "string" && SAVED[sp.saved] && <p role="status" className="mt-6 rounded-2xl bg-ok-50 p-4 text-sm text-ok-700">{SAVED[sp.saved]}</p>}
+      {sp.error === "rude" && <p role="alert" className="mt-6 rounded-2xl bg-alert-50 p-4 text-sm text-alert-700">{RUDE_MESSAGE}</p>}
       {sp.error === "price" && <p className="mt-6 rounded-2xl bg-alert-50 p-4 text-sm text-alert-700">Lowest rent must be at least 500 ฿.</p>}
 
       {dorms.length === 0 && (
@@ -97,6 +100,7 @@ export default async function OwnerDashboard({ searchParams }: PageProps<"/owner
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={url} alt={`${d.name} photo ${i + 1}`} className="aspect-[4/3] w-full object-cover" />
                           {i === 0 && <span className="absolute bottom-0 left-0 rounded-tr-lg bg-ink-800 px-2 py-1 text-xs font-semibold text-white">Main photo</span>}
+                          {d.hidden_photos?.includes(url) && <span className="absolute inset-x-0 top-0 bg-alert-700/90 px-2 py-1 text-xs font-semibold text-white">Hidden after a report · an admin is checking</span>}
                           <form action={removePhoto} className="absolute right-1.5 top-1.5">
                             <input type="hidden" name="dorm_id" value={d.id} />
                             <input type="hidden" name="url" value={url} />
@@ -142,7 +146,7 @@ export default async function OwnerDashboard({ searchParams }: PageProps<"/owner
                       <form action={replyToReview} className="flex flex-col gap-2 sm:flex-row">
                         <input type="hidden" name="dorm_id" value={d.id} />
                         <input type="hidden" name="review_id" value={r.id} />
-                        <input name="reply" maxLength={500} defaultValue={r.owner_reply ?? ""} placeholder="Reply as the owner" aria-label="Your reply" className={`${field} flex-1`} />
+                        <div className="flex flex-1 flex-col gap-1"><CleanText as="input" name="reply" maxLength={500} defaultValue={r.owner_reply ?? ""} placeholder="Reply as the owner" aria-label="Your reply" className={field} /></div>
                         <SubmitButton className="h-11 rounded-full px-5 font-semibold text-brand-700 ring-1 ring-brand-600">{r.owner_reply ? "Update reply" : "Reply"}</SubmitButton>
                       </form>
                     </article>

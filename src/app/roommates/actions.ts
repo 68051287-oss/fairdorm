@@ -2,6 +2,9 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient, hasSupabase } from "@/lib/supabase/server";
+import { isRude } from "@/lib/moderation";
+
+const rudeError = (e: { message?: string } | null) => Boolean(e?.message?.includes("FD_RUDE"));
 
 const pick = <T extends string>(v: FormDataEntryValue | null, allowed: readonly T[]) => (allowed.includes(String(v) as T) ? (String(v) as T) : null);
 const uuid = (v: FormDataEntryValue | null) => (/^[0-9a-f-]{36}$/i.test(String(v ?? "")) ? String(v) : null);
@@ -29,6 +32,7 @@ export async function createRoommatePost(formData: FormData) {
   const roomRent = kind === "has_room" ? Math.round(Number(formData.get("room_rent"))) || null : null;
   if (!name || !gender || !roomWith || !(budget >= 500 && budget <= 50000) || !contact) redirect("/roommates?error=form#post");
   if (kind === "has_room" && (!dormId || !roomRent)) redirect("/roommates?error=room#post");
+  if (isRude(name, String(formData.get("about") ?? ""), String(formData.get("faculty") ?? ""))) redirect("/roommates?error=rude#post");
 
   const { error } = await sb.from("roommate_posts").insert({
     user_id: uid,
@@ -47,7 +51,7 @@ export async function createRoommatePost(formData: FormData) {
     about: String(formData.get("about") ?? "").trim().slice(0, 400) || null,
     contact,
   });
-  if (error) redirect(`/roommates?error=${kind === "has_room" ? "room_denied" : "denied"}#post`);
+  if (error) redirect(`/roommates?error=${rudeError(error) ? "rude" : kind === "has_room" ? "room_denied" : "denied"}#post`);
   revalidatePath("/roommates");
   redirect("/roommates?posted=1");
 }
@@ -65,9 +69,11 @@ export async function closeRoommatePost(formData: FormData) {
 export async function askToConnect(formData: FormData) {
   const post = uuid(formData.get("post_id"));
   if (!post) redirect("/roommates");
+  const msg = String(formData.get("message") ?? "");
+  if (isRude(msg)) redirect("/roommates?error=rude_ask#connections");
   const { sb } = await signedIn();
-  const { data: rid, error } = await sb.rpc("send_roommate_request", { post, msg: String(formData.get("message") ?? "") });
-  if (error) redirect("/roommates?error=ask#connections");
+  const { data: rid, error } = await sb.rpc("send_roommate_request", { post, msg });
+  if (error) redirect(`/roommates?error=${rudeError(error) ? "rude_ask" : "ask"}#connections`);
   if (rid) {
     const { data: req } = await sb.from("roommate_requests").select("status").eq("id", rid).maybeSingle();
     if (req?.status === "accepted") redirect(`/roommates/chat/${rid}`); // a sample student accepts at once
@@ -90,8 +96,12 @@ export async function sendMessage(formData: FormData) {
   const req = uuid(formData.get("id"));
   const body = String(formData.get("body") ?? "").trim().slice(0, 1000);
   if (!req) redirect("/roommates");
+  if (isRude(body)) redirect(`/roommates/chat/${req}?error=rude&draft=${encodeURIComponent(body.slice(0, 300))}#send`);
   const { sb, uid } = await signedIn(`/roommates/chat/${req}`);
-  if (body) await sb.from("roommate_messages").insert({ request_id: req, sender: uid, body });
+  if (body) {
+    const { error } = await sb.from("roommate_messages").insert({ request_id: req, sender: uid, body });
+    if (rudeError(error)) redirect(`/roommates/chat/${req}?error=rude#send`);
+  }
   revalidatePath(`/roommates/chat/${req}`);
   redirect(`/roommates/chat/${req}#end`);
 }

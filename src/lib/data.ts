@@ -35,7 +35,15 @@ async function allDorms(university: string): Promise<{ dorms: Dorm[]; costs: Cos
     sb.from("public_reviews").select("*").in("dorm_id", ids),
     sb.from("dorm_reach_flags").select("dorm_id, reports_30d").in("dorm_id", ids),
   ]);
-  return { dorms: (dorms ?? []) as Dorm[], costs: (costs ?? []) as CostSummary[], reviews: (reviews ?? []) as Review[], flags: flags ?? [] };
+  return { dorms: ((dorms ?? []) as Dorm[]).map(withoutHiddenPhotos), costs: (costs ?? []) as CostSummary[], reviews: (reviews ?? []) as Review[], flags: flags ?? [] };
+}
+
+// Photos reported as sexual or nude stay hidden until an admin decides
+function withoutHiddenPhotos(d: Dorm): Dorm {
+  const hidden = d.hidden_photos ?? [];
+  if (!hidden.length) return d;
+  const urls = (d.photo_urls?.length ? d.photo_urls : d.photo_url ? [d.photo_url] : []).filter((u) => !hidden.includes(u));
+  return { ...d, photo_urls: urls, photo_url: urls[0] ?? null };
 }
 
 export async function searchDorms(f: DormFilters): Promise<DormListItem[]> {
@@ -80,7 +88,7 @@ export async function getDorm(id: string) {
     sb.from("public_reviews").select("*").eq("dorm_id", id).order("created_at", { ascending: false }),
     sb.from("dorm_reach_flags").select("reports_30d").eq("dorm_id", id).maybeSingle(),
   ]);
-  return { dorm: dorm as Dorm, cost: (cost ?? null) as CostSummary | null, reviews: (reviews ?? []) as Review[], reach: flag?.reports_30d ?? 0 };
+  return { dorm: withoutHiddenPhotos(dorm as Dorm), cost: (cost ?? null) as CostSummary | null, reviews: (reviews ?? []) as Review[], reach: flag?.reports_30d ?? 0 };
 }
 
 export const getTariffs = cache(async (): Promise<Tariff[]> => {

@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { isRude } from "@/lib/moderation";
 import { createClient, hasSupabase } from "@/lib/supabase/server";
 
 const int = (v: FormDataEntryValue | null, min: number, max: number) => {
@@ -43,6 +44,7 @@ export async function submitReview(formData: FormData) {
 
   if (!from || (to !== null && to < from) || ratings.some((r) => r === null) || body.length < 20 || !rent || !/^\d{4}-\d{2}$/.test(month))
     redirect(`${back}?error=form`);
+  if (isRude(body)) redirect(`${back}?error=rude`);
 
   const { error: e1 } = await sb.from("reviews").insert({
     dorm_id: dormId,
@@ -57,7 +59,7 @@ export async function submitReview(formData: FormData) {
     deposit_returned: deposit === "yes" ? true : deposit === "no" ? false : null,
     deposit_days: deposit === "yes" ? depositDays : null,
   });
-  if (e1) redirect(`${back}?error=${e1.code === "23505" ? "dup" : "denied"}`);
+  if (e1) redirect(`${back}?error=${e1.code === "23505" ? "dup" : e1.message?.includes("FD_RUDE") ? "rude" : "denied"}`);
 
   await sb.from("cost_reports").insert({
     dorm_id: dormId,

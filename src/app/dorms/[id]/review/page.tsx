@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { RUDE_MESSAGE } from "@/lib/moderation";
+import { CleanText } from "@/components/CleanText";
 import { PageHero } from "@/components/PageHero";
 import { SubmitButton } from "@/components/SubmitButton";
 import { notFound, redirect } from "next/navigation";
@@ -8,6 +10,7 @@ import { Icon } from "@/components/Icon";
 import { submitReview } from "./actions";
 
 const ERRORS: Record<string, string> = {
+  rude: RUDE_MESSAGE,
   form: "Please fill in every required field. The review needs at least 20 characters.",
   dup: "You already reviewed this dorm.",
   denied: "Only verified tenants of this dorm can write a review.",
@@ -103,7 +106,7 @@ export default async function ReviewPage({ params, searchParams }: PageProps<"/d
             <Rating name="rating_noise" label="Quiet" hint="5 = very quiet" />
             <Rating name="rating_repairs" label="Repairs" hint="how fast things get fixed" />
             <label className="flex flex-col gap-1.5 text-sm font-semibold">Your review
-              <textarea name="body" required minLength={20} maxLength={1500} rows={5} className="rounded-xl border border-ink-300 p-3 font-normal" placeholder="What should the next student know? e.g. water pressure, internet, how the owner handles problems" />
+              <CleanText name="body" required minLength={20} maxLength={1500} rows={5} className="rounded-xl border border-ink-300 p-3 font-normal" placeholder="What should the next student know? e.g. water pressure, internet, how the owner handles problems" />
             </label>
             <fieldset className="flex flex-col gap-2">
               <legend className="text-sm font-semibold">Did you get your deposit back?</legend>

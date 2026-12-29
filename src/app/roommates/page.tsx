@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CleanText } from "@/components/CleanText";
 import { SubmitButton } from "@/components/SubmitButton";
 import { FilterForm } from "@/components/FilterForm";
 import { getCurrentUser, getFaculties, getMyTenantDorms, demoMode } from "@/lib/data";
@@ -7,6 +8,8 @@ import { Badge } from "@/components/Badge";
 import { Icon } from "@/components/Icon";
 import { PageHero } from "@/components/PageHero";
 import { baht } from "@/lib/labels";
+import { ReportButton, ReportNotice } from "@/components/ReportButton";
+import { RUDE_MESSAGE } from "@/lib/moderation";
 import { answerRequest, askToConnect, closeRoommatePost, createRoommatePost } from "./actions";
 
 type Post = {
@@ -30,6 +33,8 @@ const ERRORS: Record<string, string> = {
   denied: "Only verified students can post.",
   room_denied: "You can only post a room at a dorm where your stay is verified.",
   ask: "Could not send the request. The post may be closed.",
+  rude: RUDE_MESSAGE,
+  rude_ask: RUDE_MESSAGE,
   demo: "Demo mode: connect the database first.",
 };
 const field = "h-12 rounded-xl border border-ink-300 bg-white px-3 font-normal";
@@ -93,6 +98,7 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
       Split a room for two and pay half. Everyone here is a verified KMITL student. You chat and see each other’s LINE ID only after both of you accept.
     </PageHero>
     <div className="mx-auto max-w-6xl px-4 pb-10 pt-2 sm:px-6">
+      <ReportNotice value={sp.report} />
 
       {!user ? (
         <div className="mt-8 rounded-3xl bg-brand-50 p-8 text-center">
@@ -102,12 +108,12 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
         </div>
       ) : (
         <>
-          {(incoming.length > 0 || connected.length > 0 || sp.asked === "1" || sp.declined === "1" || sp.error === "ask") && (
+          {(incoming.length > 0 || connected.length > 0 || sp.asked === "1" || sp.declined === "1" || sp.error === "ask" || sp.error === "rude_ask") && (
             <section id="connections" className="mt-8 scroll-mt-6 rounded-3xl bg-brand-50 p-6">
               <h2 className="text-xl font-bold">Your connections</h2>
               {sp.asked === "1" && <p className="mt-2 text-sm text-ok-700">Request sent. You can chat once they accept.</p>}
               {sp.declined === "1" && <p className="mt-2 text-sm text-ink-700">Request declined. They won’t see your details.</p>}
-              {sp.error === "ask" && <p className="mt-2 text-sm text-alert-700">{err}</p>}
+              {(sp.error === "ask" || sp.error === "rude_ask") && <p className="mt-2 text-sm text-alert-700">{err}</p>}
               <div className="mt-4 flex flex-col gap-3">
                 {incoming.map((c) => (
                   <div key={c.id} className="flex flex-col gap-3 rounded-2xl bg-white p-4 ring-1 ring-brand-200 sm:flex-row sm:items-center">
@@ -182,7 +188,7 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
                   const req = outByPost.get(p.id);
                   const room = p.kind === "has_room";
                   return (
-                    <article key={p.id} className={`fd-lift flex flex-col gap-3 rounded-3xl bg-white p-5 ring-1 ${room ? "ring-brand-200" : "ring-ink-200"}`}>
+                    <article key={p.id} id={`p-${p.id.slice(0, 8)}`} className={`scroll-mt-24 fd-lift flex flex-col gap-3 rounded-3xl bg-white p-5 ring-1 ${room ? "ring-brand-200" : "ring-ink-200"}`}>
                       <div className="flex items-start gap-3">
                         <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-100 text-lg font-bold text-brand-800">{p.display_name.slice(0, 1).toUpperCase()}</span>
                         <div className="min-w-0 flex-1">
@@ -235,13 +241,14 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
                         ) : user.studentVerified ? (
                           <form action={askToConnect} className="flex flex-col gap-2">
                             <input type="hidden" name="post_id" value={p.id} />
-                            <input name="message" maxLength={300} placeholder={`Say hi to ${p.display_name} (optional)`} aria-label={`Message to ${p.display_name}`} className="h-11 rounded-xl border border-ink-300 px-3 text-sm" />
+                            <CleanText as="input" name="message" maxLength={300} placeholder={`Say hi to ${p.display_name} (optional)`} aria-label={`Message to ${p.display_name}`} className="h-11 rounded-xl border border-ink-300 px-3 text-sm" />
                             <SubmitButton pendingText="Sending…" className="h-11 rounded-full bg-brand-600 text-sm font-semibold text-white hover:bg-brand-700">Ask to connect</SubmitButton>
                           </form>
                         ) : (
                           <p className="rounded-2xl bg-ink-50 p-3 text-sm text-ink-600">Verify as a student to connect</p>
                         )}
                       </div>
+                      {!p.mine && <ReportButton kind="roommate_post" target={p.id} back={`/roommates#p-${p.id.slice(0, 8)}`} label="Report post" />}
                     </article>
                   );
                 })}
@@ -249,7 +256,7 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
 
               <section id="post" className="mt-6 scroll-mt-6 rounded-3xl p-6 ring-1 ring-ink-200">
                 <h2 className="text-xl font-bold">Post my profile</h2>
-                {err && sp.error !== "ask" && <p className="mt-3 rounded-xl bg-alert-50 p-3 text-sm text-alert-700">{err}</p>}
+                {err && sp.error !== "ask" && sp.error !== "rude_ask" && <p className="mt-3 rounded-xl bg-alert-50 p-3 text-sm text-alert-700">{err}</p>}
                 {!user.studentVerified ? (
                   <div className="mt-3 rounded-2xl bg-check-50 p-4 text-sm text-check-700">
                     <b>Who can post:</b> verified students only. Log in with your @kmitl.ac.th email, or verify your stay at a dorm in <Link href="/account" className="underline">Your account</Link>.
@@ -271,7 +278,7 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
                       <p className="text-xs font-normal text-ink-600 sm:col-span-2">Students see the half each of you would pay.</p>
                     </div>
                     <label className="flex flex-col gap-1.5 text-sm font-semibold">Nickname
-                      <input name="display_name" required maxLength={30} defaultValue={user.name.split(" ")[0]} className={field} />
+                      <CleanText as="input" name="display_name" required maxLength={30} defaultValue={user.name.split(" ")[0]} className={field} />
                     </label>
                     <label className="flex flex-col gap-1.5 text-sm font-semibold">LINE ID (shared only after you both accept)
                       <input name="contact" required maxLength={40} className={field} />
@@ -304,7 +311,7 @@ export default async function RoommatesPage({ searchParams }: PageProps<"/roomma
                       <Seg name="clean" value="normal" options={[["very", "Very tidy"], ["normal", "Normal"], ["relaxed", "Relaxed"]]} />
                     </div>
                     <label className="flex flex-col gap-1.5 text-sm font-semibold sm:col-span-2">About me
-                      <textarea name="about" rows={3} maxLength={400} className="rounded-xl border border-ink-300 p-3 font-normal" placeholder="Habits, what you are looking for" />
+                      <CleanText name="about" rows={3} maxLength={400} className="rounded-xl border border-ink-300 p-3 font-normal" placeholder="Habits, what you are looking for" />
                     </label>
                     <SubmitButton pendingText="Posting…" className="h-12 rounded-full bg-brand-600 font-semibold text-white hover:bg-brand-700 sm:w-fit sm:px-10">Post</SubmitButton>
                   </form>

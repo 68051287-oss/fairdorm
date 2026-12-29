@@ -5,9 +5,12 @@ import { redirect } from "next/navigation";
 import { getAdminData, getCurrentUser, getDemoTools, demoMode } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/Badge";
-import { addTariff, decideVerification, resolveFlags, saveLeaseCheck, setDemoTools, setReviewStatus } from "./actions";
+import { REPORT_REASONS, type ReportReason } from "@/lib/moderation";
+import { addTariff, decideReport, decideVerification, resolveFlags, saveLeaseCheck, setDemoTools, setReviewStatus } from "./actions";
 
 const CHECK_LABEL: Record<string, string> = { name: "Name", dorm: "Dorm", dates: "Dates", phone: "Phone OTP", documents: "Documents", pin: "Map pin" };
+
+const KIND_LABEL: Record<string, string> = { review: "Review", reply: "Owner reply", dorm_photo: "Dorm photo", roommate_post: "Roommate post", message: "Chat message" };
 
 const DONE: Record<string, string> = {
   approved: "Approved. The person's role is updated, and a new owner's dorm is now live.",
@@ -20,6 +23,8 @@ const DONE: Record<string, string> = {
   lease: "Lease check saved. The dorm page shows it now.",
   demo_on: "Demo tools are on.",
   demo_off: "Demo tools are off.",
+  report_removed: "Removed. It stays hidden, and the author gets a strike.",
+  report_kept: "Kept. It is visible again and the reports are closed.",
 };
 
 export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
@@ -48,7 +53,11 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const leaseP = demoMode
     ? Promise.resolve([] as LeaseDorm[])
     : createClient().then(async (sb) => ((await sb.from("dorms").select("id, name, units_total, licensed_dormitory, lease_utilities_ok, lease_deposit_ok, lease_return_ok, lease_checked_at").order("name")).data ?? []) as LeaseDorm[]);
-  const [{ queue, flags, tariffs, counts }, demoTools, recent, leaseDorms] = await Promise.all([getAdminData(), getDemoTools(), recentP, leaseP]);
+  type Reported = { kind: string; target_id: string; photo: string | null; reports: number; reasons: string[]; notes: string[]; last_at: string; hidden: boolean; preview: string | null; dorm_id: string | null; dorm_name: string | null; author_email: string | null; author_strikes: number };
+  const reportsP = demoMode
+    ? Promise.resolve([] as Reported[])
+    : createClient().then(async (sb) => ((await sb.rpc("admin_report_queue")).data ?? []) as Reported[]);
+  const [{ queue, flags, tariffs, counts }, demoTools, recent, leaseDorms, reported] = await Promise.all([getAdminData(), getDemoTools(), recentP, leaseP, reportsP]);
 
   return (
 <>
@@ -68,6 +77,50 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           <span aria-hidden="true">✓</span>{done}
         </p>
       )}
+
+      <section id="reports" className="mt-8 scroll-mt-20 rounded-3xl p-6 ring-1 ring-ink-200">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-xl font-bold">Reported content {reported.length > 0 && <Badge small soft kind="red" icon="flag">{reported.length} to check</Badge>}</h2>
+          <p className="text-sm text-ink-600">Chat messages and sexual photos are hidden at once. Anything else after 3 reports.</p>
+        </div>
+        <div className="mt-4 flex flex-col gap-3">
+          {reported.length === 0 && <p className="rounded-2xl bg-ink-50 p-4 text-sm text-ink-600">Nothing reported. When someone reports a review, reply, photo, roommate post or chat message, it shows up here.</p>}
+          {reported.map((r) => (
+            <article key={`${r.kind}-${r.target_id}-${r.photo ?? ""}`} className={`flex flex-col gap-4 rounded-2xl p-4 sm:flex-row sm:items-start ${r.hidden ? "bg-alert-50/60 ring-1 ring-alert-600/30" : "bg-ink-50"}`}>
+              {r.photo && (
+                <details className="group shrink-0">
+                  <summary className="relative block w-40 cursor-pointer list-none overflow-hidden rounded-xl [&::-webkit-details-marker]:hidden">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={r.photo} alt="Reported photo" className="aspect-[4/3] w-full object-cover blur-xl group-open:blur-none" />
+                    <span className="absolute inset-0 grid place-items-center bg-ink-900/40 text-xs font-semibold text-white group-open:hidden">Tap to view</span>
+                  </summary>
+                </details>
+              )}
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <b>{KIND_LABEL[r.kind] ?? r.kind}</b>
+                  {r.dorm_name && <Link href={`/dorms/${r.dorm_id}`} className="text-brand-700 underline underline-offset-2">{r.dorm_name}</Link>}
+                  {r.hidden ? <Badge small kind="red">Hidden now</Badge> : <Badge small soft kind="neu">Still visible</Badge>}
+                  <span className="text-ink-600">{r.reports} {r.reports === 1 ? "report" : "reports"}</span>
+                </div>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {r.reasons.map((x) => <Badge key={x} small soft kind={x === "sexual" || x === "harassment" ? "red" : "amb"}>{REPORT_REASONS[x as ReportReason] ?? x}</Badge>)}
+                </div>
+                {r.preview && <p className="mt-2 line-clamp-3 rounded-xl bg-white p-3 text-[15px] text-ink-800 ring-1 ring-ink-100">{r.preview}</p>}
+                {r.notes.length > 0 && <ul className="mt-2 flex flex-col gap-1 text-sm text-ink-700">{r.notes.slice(0, 3).map((n, i) => <li key={i}>Reporter: “{n}”</li>)}</ul>}
+                <p className="mt-2 text-xs text-ink-600">Posted by {r.author_email ?? "a sample account"}{r.author_strikes > 0 && <b className="text-alert-700"> · {r.author_strikes} earlier {r.author_strikes === 1 ? "removal" : "removals"}</b>}</p>
+              </div>
+              <form action={decideReport} className="flex shrink-0 gap-2 sm:flex-col">
+                <input type="hidden" name="kind" value={r.kind} />
+                <input type="hidden" name="target" value={r.target_id} />
+                <input type="hidden" name="photo" value={r.photo ?? ""} />
+                <SubmitButton name="decision" value="remove" pendingText="Removing…" className="h-10 rounded-full bg-alert-700 px-5 text-sm font-semibold text-white hover:bg-alert-600">Remove</SubmitButton>
+                <SubmitButton name="decision" value="keep" pendingText="Saving…" className="h-10 rounded-full bg-white px-5 text-sm font-semibold ring-1 ring-ink-300 hover:bg-ink-50">{r.hidden ? "Put back" : "Keep"}</SubmitButton>
+              </form>
+            </article>
+          ))}
+        </div>
+      </section>
 
       <section id="queue" className="mt-8 scroll-mt-20 rounded-3xl p-6 ring-1 ring-ink-200">
         <h2 className="text-xl font-bold">Verification queue</h2>

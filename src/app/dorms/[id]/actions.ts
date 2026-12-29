@@ -18,16 +18,3 @@ export async function reportCantReach(formData: FormData) {
   if (!count) await sb.from("reach_reports").insert({ dorm_id: dormId, user_id: data.user.id, note: note || null });
   redirect(`/dorms/${dormId}?reported=1#contact`);
 }
-
-// Anyone signed in can flag a review. It stays up until an admin hides it or keeps it.
-export async function reportReview(formData: FormData) {
-  const dormId = String(formData.get("dorm_id") ?? "");
-  const reviewId = String(formData.get("review_id") ?? "");
-  if (!/^[0-9a-f-]{36}$/i.test(dormId) || !/^[0-9a-f-]{36}$/i.test(reviewId)) redirect("/dorms");
-  if (!hasSupabase) redirect(`/dorms/${dormId}#reviews`);
-  const sb = await createClient();
-  const { data } = await sb.auth.getUser();
-  if (!data.user) redirect(`/login?next=/dorms/${dormId}`);
-  await sb.rpc("report_review", { review: reviewId });
-  redirect(`/dorms/${dormId}?flagged=1#reviews`);
-}

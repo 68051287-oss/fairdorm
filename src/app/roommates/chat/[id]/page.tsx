@@ -1,19 +1,24 @@
 import Link from "next/link";
+import { CleanText } from "@/components/CleanText";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser, demoMode } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Icon } from "@/components/Icon";
 import { sendMessage } from "../../actions";
+import { ReportButton, ReportNotice } from "@/components/ReportButton";
+import { RUDE_MESSAGE } from "@/lib/moderation";
 
 type Conn = { id: string; status: string; other_name: string; other_faculty: string | null; other_year: number | null; other_contact: string | null };
-type Msg = { id: string; sender: string | null; body: string; created_at: string };
+type Msg = { id: string; sender: string | null; body: string; created_at: string; hidden?: boolean };
 
 const time = (iso: string) =>
   new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" });
 
-export default async function ChatPage({ params }: PageProps<"/roommates/chat/[id]">) {
+export default async function ChatPage({ params, searchParams }: PageProps<"/roommates/chat/[id]">) {
   const { id } = await params;
+  const sp = await searchParams;
+  const draft = typeof sp.draft === "string" ? sp.draft : "";
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const user = await getCurrentUser();
   if (!user) {
@@ -23,7 +28,7 @@ export default async function ChatPage({ params }: PageProps<"/roommates/chat/[i
   const sb = await createClient();
   const [{ data: cs }, { data: ms }] = await Promise.all([
     sb.rpc("my_roommate_connections"),
-    sb.from("roommate_messages").select("id, sender, body, created_at").eq("request_id", id).order("created_at"),
+    sb.from("roommate_messages").select("*").eq("request_id", id).order("created_at"),
   ]);
   const conn = ((Array.isArray(cs) ? cs : []) as Conn[]).find((c) => c.id === id);
   if (!conn) notFound();
@@ -31,6 +36,7 @@ export default async function ChatPage({ params }: PageProps<"/roommates/chat/[i
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-5 px-4 py-8 sm:px-6">
+      <ReportNotice value={sp.report} />
       <Link href="/roommates#connections" className="text-sm font-semibold text-brand-700 underline underline-offset-2">← Roommates</Link>
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5 ring-1 ring-ink-200">
         <div className="flex items-center gap-3">
@@ -56,22 +62,28 @@ export default async function ChatPage({ params }: PageProps<"/roommates/chat/[i
             {messages.map((m) => {
               const mine = m.sender === user.id;
               return (
-                <div key={m.id} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
-                  <p className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-[15px] leading-relaxed ${mine ? "rounded-br-md bg-brand-600 text-white" : "rounded-bl-md bg-white text-ink-900 ring-1 ring-ink-200"}`}>{m.body}</p>
+                <div key={m.id} id={`m-${m.id.slice(0, 8)}`} className={`flex scroll-mt-24 flex-col ${mine ? "items-end" : "items-start"}`}>
+                  {m.hidden ? (
+                    <p className="max-w-[85%] rounded-2xl border border-dashed border-ink-300 px-4 py-3 text-sm italic text-ink-500">This message was reported and is hidden while an admin checks it.</p>
+                  ) : (
+                    <p className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-[15px] leading-relaxed ${mine ? "rounded-br-md bg-brand-600 text-white" : "rounded-bl-md bg-white text-ink-900 ring-1 ring-ink-200"}`}>{m.body}</p>
+                  )}
                   <span className="mt-1 text-xs text-ink-500">{mine ? "You" : conn.other_name} · {time(m.created_at)}</span>
+                  {!mine && !m.hidden && <ReportButton kind="message" target={m.id} back={`/roommates/chat/${id}#m-${m.id.slice(0, 8)}`} align="start" />}
                 </div>
               );
             })}
             <span id="end" />
           </div>
-          <form action={sendMessage} className="flex flex-col gap-2 sm:flex-row sm:items-end">
+          {sp.error === "rude" && <p role="alert" className="rounded-xl bg-alert-50 p-3 text-sm text-alert-700">{RUDE_MESSAGE}</p>}
+          <form id="send" action={sendMessage} className="flex scroll-mt-24 flex-col gap-2 sm:flex-row sm:items-end">
             <input type="hidden" name="id" value={id} />
             <label className="flex flex-1 flex-col gap-1.5 text-sm font-semibold">Message
-              <textarea name="body" required maxLength={1000} rows={2} className="rounded-xl border border-ink-300 p-3 font-normal" placeholder="e.g. Can I see the room on Saturday?" />
+              <CleanText name="body" required maxLength={1000} rows={2} defaultValue={draft} className="rounded-xl border border-ink-300 p-3 font-normal" placeholder="e.g. Can I see the room on Saturday?" />
             </label>
             <SubmitButton pendingText="Sending…" className="h-12 rounded-full bg-brand-600 px-8 font-semibold text-white hover:bg-brand-700">Send</SubmitButton>
           </form>
-          <p className="text-xs text-ink-600">Meet in a public place first. Never send money before seeing the room. Report anything unsafe to an admin.</p>
+          <p className="text-xs text-ink-600">Meet in a public place first. Never send money before seeing the room. Use Report under a message if anything makes you feel unsafe.</p>
         </>
       )}
     </div>
