@@ -16,8 +16,9 @@ const STEPS = ["Pick your campus and budget", "Compare real monthly costs and re
 export default async function Home() {
   await initLang();
   const [unis, dorms, all, tariffs] = await Promise.all([getUniversities(), searchDorms({ university: "kmitl", vacancy: true }), searchDorms({ university: "kmitl" }), getTariffs()]);
-  // the receipt shows a dorm with the most tenant bills
-  const receiptDorm = [...all].filter((d) => d.cost && d.cost.reports > 0).sort((a, b) => (b.cost!.reports - a.cost!.reports) || ((b.cost!.total - b.rent_min) - (a.cost!.total - a.rent_min)))[0];
+  // the receipt shows a random dorm that has tenant bills, a different one on each visit
+  const withBills = all.filter((d) => d.cost && d.cost.reports > 0);
+  const receiptDorm = withBills.length ? withBills[Math.floor(Math.random() * withBills.length)] : undefined;
   const elecTariff = latestTariff(tariffs, "MEA", "electricity");
   return (
     <>
