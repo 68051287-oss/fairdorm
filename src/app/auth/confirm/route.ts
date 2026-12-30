@@ -11,9 +11,13 @@ export async function GET(request: NextRequest) {
   const type = (searchParams.get("type") ?? "email") as EmailOtpType;
   const next = safeNext(searchParams.get("next"));
   if (token_hash) {
-    const sb = await createClient();
-    const { error } = await sb.auth.verifyOtp({ type, token_hash });
-    if (!error) return NextResponse.redirect(`${origin}${await afterLoginPath(next)}`);
+    try {
+      const sb = await createClient();
+      const { error } = await sb.auth.verifyOtp({ type, token_hash });
+      if (!error) return NextResponse.redirect(`${origin}${await afterLoginPath(next)}`);
+    } catch {
+      // fall through to the "link expired" message
+    }
   }
   return NextResponse.redirect(`${origin}/login?error=link`);
 }
