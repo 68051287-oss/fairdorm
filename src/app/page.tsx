@@ -26,10 +26,10 @@ export default async function Home() {
       <section className="relative isolate flex min-h-[560px] items-center overflow-hidden bg-brand-900 text-white md:min-h-[640px]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={heroPhoto(2000)} alt="" aria-hidden="true" className="fd-hero-photo absolute inset-0 -z-20 size-full object-cover object-[50%_55%]" />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgb(30_27_75/0.72),rgb(30_27_75/0.9))]" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgb(30_27_75/0.5),rgb(30_27_75/0.82))]" />
         <div className="fd-hero-text mx-auto flex max-w-3xl flex-col items-center gap-6 px-4 pb-28 pt-16 text-center sm:px-6">
           <span className="fd-eyebrow flex items-center gap-3 !text-brand-200"><span className="h-px w-8 bg-brand-200/60" aria-hidden="true" />{t("FairDorm · Lat Krabang")}<span className="h-px w-8 bg-brand-200/60" aria-hidden="true" /></span>
-          <h1 className="text-[2.6rem] font-semibold leading-[1.08] sm:text-6xl md:text-7xl">{t("Know the real rent")}<br />{t("before you sign.")}</h1>
+          <h1 className="text-[2.6rem] font-semibold leading-[1.08] [text-shadow:0_2px_24px_rgb(15_14_40/0.55)] sm:text-6xl md:text-7xl">{t("Know the real rent")}<br />{t("before you sign.")}</h1>
           <span className="fd-rule fd-rule-c" aria-hidden="true" />
           <p className="max-w-xl text-lg text-white/85">{t("What tenants actually paid each month, reviews owners can't delete, and rooms confirmed free this week. For students, piloting at KMITL.")}</p>
           <div className="flex flex-wrap justify-center gap-3">
