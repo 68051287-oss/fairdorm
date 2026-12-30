@@ -23,7 +23,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <p className="mt-1 text-ink-600">{t("New here? Signing in the first time creates your account.")}</p>
         </div>
         {demoMode && <p className="rounded-2xl bg-check-50 p-4 text-sm text-check-700">{t("Demo mode: sign-in starts working once the Supabase keys are added.")}</p>}
-        {sp.error && <p className="rounded-2xl bg-alert-50 p-4 text-sm text-alert-700">{t("Sign-in didn't finish. Please try again.")}</p>}
+        {sp.error && <p className="rounded-2xl bg-alert-50 p-4 text-sm text-alert-700">{sp.error === "link" ? t("That sign-in link has expired or was already used. Ask for a new one below.") : t("Sign-in didn't finish. Please try again.")}</p>}
         <LoginButtons next={next} enabled={!demoMode} />
         <p className="text-xs text-ink-600">{t("By continuing you accept the Terms and the Privacy policy (PDPA). We never show your name on reviews.")}</p>
       </div>

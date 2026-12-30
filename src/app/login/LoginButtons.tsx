@@ -7,6 +7,8 @@ export function LoginButtons({ next, enabled }: { next: string; enabled: boolean
   const t = useT();
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [code, setCode] = useState("");
+  const [checking, setChecking] = useState<"idle" | "checking" | "wrong">("idle");
   const redirectTo = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
 
   async function google() {
@@ -19,6 +21,17 @@ export function LoginButtons({ next, enabled }: { next: string; enabled: boolean
     setState("sending");
     const { error } = await createClient().auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo() } });
     setState(error ? "error" : "sent");
+  }
+
+  // The email also has a 6-digit code: type it here when the email opened on another device
+  async function submitCode(e: React.FormEvent) {
+    e.preventDefault();
+    const token = code.replace(/\D/g, "");
+    if (!enabled || !email || token.length < 6) return;
+    setChecking("checking");
+    const { error } = await createClient().auth.verifyOtp({ email, token, type: "email" });
+    if (error) return setChecking("wrong");
+    window.location.assign(`/auth/after?next=${encodeURIComponent(next)}`);
   }
 
   return (
@@ -35,9 +48,19 @@ export function LoginButtons({ next, enabled }: { next: string; enabled: boolean
           <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("you@kmitl.ac.th")} className="h-12 rounded-xl border border-ink-300 px-3 font-normal" disabled={!enabled} />
         </label>
         <button disabled={!enabled || state === "sending"} className="fd-btn h-12 rounded-[3px] font-semibold text-brand-700 ring-1 ring-brand-600 hover:bg-brand-50 disabled:opacity-50">{state === "sending" ? t("Sending…") : t("Email me a sign-in link")}</button>
-        {state === "sent" && <p role="status" className="rounded-xl bg-ok-50 p-3 text-sm text-ok-700">{t("Check your inbox for a sign-in link.")}</p>}
+        {state === "sent" && <p role="status" className="rounded-xl bg-ok-50 p-3 text-sm text-ok-700">{t("Check your inbox. Open the link on any device, or type the 6-digit code below.")}</p>}
         {state === "error" && <p className="rounded-xl bg-alert-50 p-3 text-sm text-alert-700">{t("Couldn't send the link. Try again in a minute.")}</p>}
       </form>
+      {state === "sent" && (
+        <form onSubmit={submitCode} className="flex flex-col gap-2 rounded-xl bg-ink-50 p-4">
+          <label htmlFor="otp" className="text-sm font-semibold">{t("Code from the email")}</label>
+          <div className="flex gap-2">
+            <input id="otp" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => { setCode(e.target.value); setChecking("idle"); }} placeholder="123456" className="h-12 w-full min-w-0 rounded-xl border border-ink-300 bg-white px-3 text-lg tracking-[0.3em]" />
+            <button disabled={checking === "checking" || code.replace(/\D/g, "").length < 6} className="fd-btn h-12 shrink-0 rounded-[3px] bg-brand-600 px-5 font-semibold text-white hover:bg-brand-700 disabled:opacity-50">{checking === "checking" ? t("Checking…") : t("Log in")}</button>
+          </div>
+          {checking === "wrong" && <p className="text-sm text-alert-700">{t("That code is wrong or expired. Ask for a new link and try again.")}</p>}
+        </form>
+      )}
     </div>
   );
 }

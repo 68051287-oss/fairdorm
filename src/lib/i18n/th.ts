@@ -766,4 +766,8 @@ export const TH: Record<string, string> = {
   "This only changes what we show you. Owners and tenants are still approved by an admin.": "ตั้งค่านี้เปลี่ยนแค่สิ่งที่เราแสดงให้คุณเห็น เจ้าของหอและผู้เช่ายังต้องให้แอดมินอนุมัติเหมือนเดิม",
   "Save": "บันทึก",
   "Finish owner sign-up: verify your phone and add your dorm": "ลงทะเบียนเจ้าของหอให้เสร็จ: ยืนยันเบอร์โทรและเพิ่มหอของคุณ",
+  "Check your inbox. Open the link on any device, or type the 6-digit code below.": "เช็คอีเมลของคุณ เปิดลิงก์จากเครื่องไหนก็ได้ หรือพิมพ์รหัส 6 หลักด้านล่าง",
+  "Code from the email": "รหัสจากอีเมล",
+  "That code is wrong or expired. Ask for a new link and try again.": "รหัสไม่ถูกต้องหรือหมดอายุ ขอลิงก์ใหม่แล้วลองอีกครั้ง",
+  "That sign-in link has expired or was already used. Ask for a new one below.": "ลิงก์เข้าสู่ระบบหมดอายุหรือถูกใช้ไปแล้ว ขอลิงก์ใหม่ได้ด้านล่าง",
 };
