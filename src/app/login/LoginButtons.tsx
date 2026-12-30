@@ -7,7 +7,7 @@ import { createClient as createPlainClient } from "@supabase/supabase-js";
 export function LoginButtons({ next, enabled }: { next: string; enabled: boolean }) {
   const t = useT();
   const [email, setEmail] = useState("");
-  const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "error" | "limit" | "wait">("idle");
   const redirectTo = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
 
   async function google() {
@@ -25,7 +25,13 @@ export function LoginButtons({ next, enabled }: { next: string; enabled: boolean
       auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     });
     const { error } = await mailer.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo() } });
-    setState(error ? "error" : "sent");
+    if (!error) return setState("sent");
+    // Supabase's built-in mail sends only a few emails per hour for the whole site, and one per
+    // address per minute. Say which one happened instead of a vague "try again".
+    const code = (error as { code?: string }).code ?? "";
+    if (code === "over_email_send_rate_limit" || /email rate limit/i.test(error.message)) return setState("limit");
+    if (error.status === 429 || /seconds|security purposes/i.test(error.message)) return setState("wait");
+    setState("error");
   }
 
   return (
@@ -44,6 +50,8 @@ export function LoginButtons({ next, enabled }: { next: string; enabled: boolean
         <button disabled={!enabled || state === "sending"} className="fd-btn h-12 rounded-[3px] font-semibold text-brand-700 ring-1 ring-brand-600 hover:bg-brand-50 disabled:opacity-50">{state === "sending" ? t("Sending…") : t("Email me a sign-in link")}</button>
         {state === "sent" && <p role="status" className="rounded-xl bg-ok-50 p-3 text-sm text-ok-700">{t("Check your inbox. You can open the link on any device.")}</p>}
         {state === "error" && <p className="rounded-xl bg-alert-50 p-3 text-sm text-alert-700">{t("Couldn't send the link. Try again in a minute.")}</p>}
+        {state === "wait" && <p className="rounded-xl bg-check-50 p-3 text-sm text-check-700">{t("A link was just sent to this email. Wait a minute before asking again, and check your spam folder.")}</p>}
+        {state === "limit" && <p className="rounded-xl bg-check-50 p-3 text-sm text-check-700">{t("Too many sign-in emails were sent in the last hour, so email sign-in is paused for now. Continue with Google above, or try email again in an hour.")}</p>}
       </form>
     </div>
   );

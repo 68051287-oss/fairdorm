@@ -772,4 +772,6 @@ export const TH: Record<string, string> = {
   "That sign-in link has expired or was already used. Ask for a new one below.": "ลิงก์เข้าสู่ระบบหมดอายุหรือถูกใช้ไปแล้ว ขอลิงก์ใหม่ได้ด้านล่าง",
   "Check your inbox. You can open the link on any device.": "เช็คอีเมลของคุณ เปิดลิงก์จากเครื่องไหนก็ได้",
   "Signing you in…": "กำลังเข้าสู่ระบบ…",
+  "A link was just sent to this email. Wait a minute before asking again, and check your spam folder.": "เพิ่งส่งลิงก์ไปที่อีเมลนี้แล้ว รอ 1 นาทีก่อนขอใหม่ และลองดูในโฟลเดอร์สแปม",
+  "Too many sign-in emails were sent in the last hour, so email sign-in is paused for now. Continue with Google above, or try email again in an hour.": "ช่วงชั่วโมงที่ผ่านมามีการส่งอีเมลเข้าสู่ระบบเยอะเกินไป จึงพักการเข้าสู่ระบบด้วยอีเมลไว้ก่อน ใช้ปุ่ม Google ด้านบนแทน หรือรอประมาณ 1 ชั่วโมงแล้วลองใหม่",
 };
