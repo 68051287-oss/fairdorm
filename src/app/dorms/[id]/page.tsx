@@ -1,3 +1,4 @@
+import { hasPin, mapUrl } from "@/lib/mapLink";
 import Link from "next/link";
 import { SubmitButton } from "@/components/SubmitButton";
 import { notFound } from "next/navigation";
@@ -23,7 +24,7 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
   if (!data) notFound();
   const { dorm: d, cost, reviews, reach } = data;
   const photos: string[] = d.photo_urls?.length ? d.photo_urls : d.photo_url ? [d.photo_url] : [];
-  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${d.name} ${d.address ?? ""}`)}`;
+  const mapHref = d.is_sample ? null : mapUrl(d);
   const uni = unis.find((u) => u.id === d.university_id);
   const provider = uni?.utility_provider ?? "MEA";
   const elecT = latestTariff(tariffs, provider, "electricity");
@@ -53,7 +54,7 @@ export default async function DormPage({ params, searchParams }: PageProps<"/dor
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">{d.name}</h1>
-          <p className="text-ink-600">{d.address} · {d.distance_m}  {t("m from campus ·")} <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 underline underline-offset-2">{t("Open map")}</a> {d.is_sample && <span className="ml-1 rounded-[3px] bg-check-50 px-2 py-0.5 text-xs font-semibold text-check-700">{t("Sample data")}</span>}{d.source_note && <span className="ml-1 rounded-[3px] bg-check-50 px-2 py-0.5 text-xs font-semibold text-check-700">{t("Public listing")}</span>}</p>
+          <p className="text-ink-600">{d.address} · {d.distance_m}  {t("m from campus ·")} {mapHref ? <a href={mapHref} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 underline underline-offset-2">{hasPin(d) ? t("Open map") : t("Search on map")}</a> : <span className="text-ink-500">{t("Sample dorm, not on the map")}</span>} {d.is_sample && <span className="ml-1 rounded-[3px] bg-check-50 px-2 py-0.5 text-xs font-semibold text-check-700">{t("Sample data")}</span>}{d.source_note && <span className="ml-1 rounded-[3px] bg-check-50 px-2 py-0.5 text-xs font-semibold text-check-700">{t("Public listing")}</span>}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {d.phone_verified ? <Badge>{t("Phone verified")}</Badge> : <Badge kind="amb" soft>{t("Phone not verified")}</Badge>}

@@ -10,12 +10,13 @@ import { Badge, Stars } from "@/components/Badge";
 import { Icon } from "@/components/Icon";
 import { avg, baht, vacancyStatus } from "@/lib/labels";
 import type { Dorm, Review } from "@/lib/types";
-import { confirmVacancy, removePhoto, replyToReview, updatePhoto, updatePrices } from "./actions";
+import { confirmVacancy, removePhoto, replyToReview, updateLocation, updatePhoto, updatePrices } from "./actions";
+import { mapUrl } from "@/lib/mapLink";
 import { UploadField } from "@/components/UploadField";
 import { initLang, t } from "@/lib/i18n";
 
 type OwnerDorm = Dorm & { status: "draft" | "published" | "hidden" };
-const SAVED: Record<string, string> = { vacancy: "Vacancy confirmed. Students see it as confirmed today.", price: "Prices saved.", reply: "Reply posted.", photo: "Photos saved.", photo_removed: "Photo removed.", nophoto: "Choose a photo and wait for \"Uploaded\" before saving." };
+const SAVED: Record<string, string> = { vacancy: "Vacancy confirmed. Students see it as confirmed today.", price: "Prices saved.", reply: "Reply posted.", photo: "Photos saved.", photo_removed: "Photo removed.", nophoto: "Choose a photo and wait for \"Uploaded\" before saving.", map: "Map pin saved. \"Open map\" on your dorm page now goes right to it." };
 const field = "h-11 rounded-xl border border-ink-300 bg-white px-3 font-normal";
 
 export default async function OwnerDashboard({ searchParams }: PageProps<"/owner">) {
@@ -134,6 +135,20 @@ export default async function OwnerDashboard({ searchParams }: PageProps<"/owner
                   <label className="flex flex-col gap-1 text-sm font-semibold">{t("Your MEA bill (฿ / unit)")}<input name="utility_cost" type="number" step="0.01" min={0} defaultValue={d.utility_cost_per_unit ?? ""} className={field} /></label>
                   <p className="text-xs text-ink-600 sm:col-span-3">{t("If you charge more per unit than your own bill, students see \"Above utility cost\".")}</p>
                   <SubmitButton className="fd-btn h-11 rounded-[3px] bg-ink-900 font-semibold text-white sm:w-fit sm:px-8">{t("Save prices")}</SubmitButton>
+                </form>
+              </details>
+
+              <details className="mt-3 rounded-2xl ring-1 ring-ink-200" open={d.lat == null || sp.error === "map"}>
+                <summary className="cursor-pointer p-4 font-semibold">{d.lat != null ? t("Map pin") : t("Pin your dorm on the map")}</summary>
+                <form action={updateLocation} className="flex flex-col gap-3 px-4 pb-4">
+                  <input type="hidden" name="dorm_id" value={d.id} />
+                  {d.lat != null && <p className="text-sm text-ink-600">{t("Pinned at {0}, {1}.", String(d.lat), String(d.lng))} <a href={mapUrl(d)} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 underline underline-offset-2">{t("Check on map")}</a></p>}
+                  <label className="flex flex-col gap-1 text-sm font-semibold">{t("Google Maps link or coordinates")}
+                    <input name="map" required maxLength={2000} placeholder="https://maps.app.goo.gl/…  or  13.7299, 100.7782" className={field} />
+                  </label>
+                  <p className="text-xs text-ink-600">{t("In Google Maps, find your dorm, tap Share and copy the link. Or press and hold the spot and copy the numbers.")}</p>
+                  {sp.error === "map" && <p role="alert" className="text-sm font-semibold text-alert-700">{t("We couldn't read a place in Thailand from that. Paste the Share link or numbers like 13.7299, 100.7782.")}</p>}
+                  <SubmitButton className="fd-btn h-11 rounded-[3px] bg-ink-900 font-semibold text-white sm:w-fit sm:px-8">{t("Save map pin")}</SubmitButton>
                 </form>
               </details>
 

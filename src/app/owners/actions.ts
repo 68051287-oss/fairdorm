@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient, hasSupabase } from "@/lib/supabase/server";
 import { ownPaths, photoUrlsFrom } from "@/lib/uploads";
+import { resolveLatLng } from "@/lib/mapLink";
 
 async function signedIn() {
   if (!hasSupabase) redirect("/owners?error=demo");
@@ -49,6 +50,7 @@ export async function submitDorm(formData: FormData) {
   const distance = int(formData.get("distance_m"), 0, 20000);
   const walk = distance != null ? Math.max(1, Math.round(distance / 80)) : null;
   const travel = walk != null ? [{ place: "KMITL front gate", time: `${walk} min walk` }] : [];
+  const spot = await resolveLatLng(String(formData.get("map") ?? "").slice(0, 2000));
   const photos = photoUrlsFrom(sb, uid, formData.getAll("photo_path"));
   const proofs = ownPaths(uid, formData.getAll("proof_path"));
   const { data: dorm, error } = await sb
@@ -58,6 +60,8 @@ export async function submitDorm(formData: FormData) {
       owner_id: uid,
       name,
       address: String(formData.get("address") ?? "").slice(0, 160) || null,
+      lat: spot?.lat ?? null,
+      lng: spot?.lng ?? null,
       distance_m: distance,
       walk_min: walk,
       rent_min: rentMin,

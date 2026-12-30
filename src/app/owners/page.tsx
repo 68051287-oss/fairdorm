@@ -133,6 +133,10 @@ export default async function OwnersPage({ searchParams }: PageProps<"/owners">)
                   <label className="flex flex-col gap-1.5 text-sm font-semibold sm:col-span-2">{t("Address")}
                     <input name="address" maxLength={160} placeholder={t("Soi, road, district")} className={field} />
                   </label>
+                  <label className="flex flex-col gap-1.5 text-sm font-semibold sm:col-span-2"><span>{t("Google Maps link")} <span className="font-normal text-ink-500">{t("· optional")}</span></span>
+                    <input name="map" maxLength={2000} placeholder="https://maps.app.goo.gl/…" className={field} />
+                    <span className="text-xs font-normal text-ink-600">{t("So \"Open map\" goes right to your dorm. You can add it later too.")}</span>
+                  </label>
                   <label className="flex flex-col gap-1.5 text-sm font-semibold sm:col-span-2">{t("Distance to campus (m)")}
                     <input name="distance_m" type="number" min={0} placeholder={t("e.g. 650")} className={field} />
                     <span className="text-xs font-normal text-ink-600">{t("We work out the walking time from this.")}</span>

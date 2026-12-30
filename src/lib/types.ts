@@ -33,6 +33,8 @@ export type Dorm = {
   hidden_photos?: string[] | null;
   source_note?: string | null;
   source_url?: string | null;
+  lat?: number | null;
+  lng?: number | null;
 };
 
 export type CostSummary = {

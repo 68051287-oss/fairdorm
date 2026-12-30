@@ -4,6 +4,7 @@ import { isRude } from "@/lib/moderation";
 import { revalidatePath } from "next/cache";
 import { createClient, hasSupabase } from "@/lib/supabase/server";
 import { photoUrlsFrom } from "@/lib/uploads";
+import { resolveLatLng } from "@/lib/mapLink";
 
 // The database only lets owners change their own dorm, and never its status or badges.
 async function ownerClient() {
@@ -105,4 +106,16 @@ export async function removePhoto(formData: FormData) {
   revalidatePath("/owner");
   revalidatePath(`/dorms/${id}`);
   redirect(`/owner?saved=photo_removed#d-${id}`);
+}
+
+// Pin the dorm on the map from a Google Maps link or "lat, lng"
+export async function updateLocation(formData: FormData) {
+  const id = idOf(formData);
+  const spot = await resolveLatLng(String(formData.get("map") ?? "").slice(0, 2000));
+  if (!spot) redirect(`/owner?error=map#d-${id}`);
+  const { sb, uid } = await ownerClient();
+  await sb.from("dorms").update({ lat: spot.lat, lng: spot.lng }).eq("id", id).eq("owner_id", uid);
+  revalidatePath("/owner");
+  revalidatePath(`/dorms/${id}`);
+  redirect(`/owner?saved=map#d-${id}`);
 }
