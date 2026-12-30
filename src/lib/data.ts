@@ -109,7 +109,8 @@ export function latestTariff(tariffs: Tariff[], provider: string, kind: Tariff["
 }
 
 // ---------- signed-in user ----------
-export type CurrentUser = { id: string; email: string | null; name: string; role: string; studentVerified: boolean } | null;
+export type AccountType = "student" | "owner" | "other" | null;
+export type CurrentUser = { id: string; email: string | null; name: string; role: string; studentVerified: boolean; accountType: AccountType } | null;
 
 // Cached per request: the header and the page both ask for the user, but only one lookup happens.
 // getClaims checks the signed login token locally, so it does not wait on a call to the auth server.
@@ -128,6 +129,8 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
     name: profile?.display_name ?? email ?? "You",
     role,
     studentVerified: Boolean(profile?.student_verified) || role === "tenant" || role === "admin",
+    // null until the person picks on the welcome page (or the column does not exist yet)
+    accountType: (["student", "owner", "other"].includes(profile?.account_type) ? profile?.account_type : null) as AccountType,
   };
 });
 

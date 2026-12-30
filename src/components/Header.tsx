@@ -5,6 +5,7 @@ import { Icon } from "./Icon";
 import { MenuDetails } from "./MenuDetails";
 import { SubmitButton } from "./SubmitButton";
 import { initLang, lang, t } from "@/lib/i18n";
+import { accountLabel } from "@/lib/accountLabel";
 
 const NAV: { href: string; label: string; soon?: boolean }[] = [
   { href: "/dorms", label: "Find dorms" },
@@ -47,7 +48,7 @@ export async function Header() {
                   <div className="border-b border-ink-100 px-3 pb-3 pt-2">
                     <b className="block truncate">{user.name}</b>
                     {user.email && <span className="block truncate text-sm text-ink-600">{user.email}</span>}
-                    <span className="mt-1 block text-xs font-semibold text-brand-700">{user.role === "admin" ? t("Admin") : user.role === "owner" ? t("Dorm owner") : user.role === "tenant" ? t("Verified tenant") : user.studentVerified ? t("Verified student") : t("Student")}</span>
+                    <span className="mt-1 block text-xs font-semibold text-brand-700">{accountLabel(user).text}</span>
                   </div>
                   <Link href="/account" className="mt-1 flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold hover:bg-ink-50"><Icon name="user" size={16} className="text-ink-500" />{t("Your account")}</Link>
                   {user.role === "admin" && <Link href="/admin" className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold hover:bg-ink-50"><Icon name="shield" size={16} className="text-ink-500" />{t("Admin")}</Link>}

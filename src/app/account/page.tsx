@@ -8,6 +8,8 @@ import { Badge } from "@/components/Badge";
 import { UploadField } from "@/components/UploadField";
 import { demoSwitch, requestTenantVerification } from "./actions";
 import { initLang, t } from "@/lib/i18n";
+import { accountLabel } from "@/lib/accountLabel";
+import { setAccountType } from "@/app/welcome/actions";
 
 const STATUS: Record<string, { kind: "ok" | "amb" | "info" | "neu"; text: string }> = {
   pending: { kind: "info", text: "In review" },
@@ -36,17 +38,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
 <>
     <PageHero narrow title={t("Your account")}>
       <p>{user ? <>{user.name} · {user.email}</> : t("Demo mode: not signed in")}</p>
-      {user && <div className="mt-3 flex flex-wrap items-center gap-2">{user.role === "admin" ? (
-        <Badge small kind="info" icon="shield">{t("Admin")}</Badge>
-      ) : user.role === "owner" ? (
-        <Badge small kind="info" icon="home">{t("Dorm owner")}</Badge>
-      ) : user.role === "tenant" ? (
-        <Badge small>{t("Verified tenant")}</Badge>
-      ) : user.studentVerified ? (
-        <Badge small>{t("Verified student")}</Badge>
-      ) : (
-        <Badge small soft kind="amb">{t("Student not verified")}</Badge>
-      )}{user.role === "owner" && <Link href="/owner" className="text-sm font-semibold text-white underline underline-offset-2">{t("Owner dashboard")}</Link>}</div>}
+      {user && <div className="mt-3 flex flex-wrap items-center gap-2">{(() => { const l = accountLabel(user); return <Badge small soft={l.soft} kind={l.kind} icon={l.icon}>{l.text}</Badge>; })()}{user.role === "owner" && <Link href="/owner" className="text-sm font-semibold text-white underline underline-offset-2">{t("Owner dashboard")}</Link>}</div>}
     </PageHero>
     <div className="mx-auto max-w-4xl px-4 pb-10 pt-2 sm:px-6">
 
@@ -63,8 +55,31 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
           </ul>
         </section>
       )}
+      {user && (
+        <section id="type" className="mt-8 scroll-mt-8 rounded-3xl p-6 ring-1 ring-ink-200">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-xl font-bold">{t("Account type")}</h2>
+            {sp.type === "saved" && <p role="status" className="text-sm font-semibold text-ok-700">{t("Saved.")}</p>}
+          </div>
+          <p className="mt-1 text-sm text-ink-600">{t("This only changes what we show you. Owners and tenants are still approved by an admin.")}</p>
+          <form action={setAccountType} className="mt-4 flex flex-wrap items-center gap-2">
+            <input type="hidden" name="from" value="account" />
+            {([["student", t("Student")], ["owner", t("Dorm owner")], ["other", t("General user")]] as const).map(([k, label]) => (
+              <label key={k} className="cursor-pointer">
+                <input type="radio" name="kind" value={k} defaultChecked={user.accountType === k} className="peer sr-only" required />
+                <span className="fd-btn inline-flex h-10 items-center rounded-[3px] px-4 ring-1 ring-inset ring-ink-300 peer-checked:bg-brand-600 peer-checked:text-white peer-checked:ring-brand-600 peer-focus-visible:outline-2 peer-focus-visible:outline-brand-600">{label}</span>
+              </label>
+            ))}
+            <SubmitButton pendingText={t("Saving…")} className="fd-btn ml-1 h-10 rounded-[3px] bg-ink-900 px-5 font-semibold text-white hover:bg-ink-700">{t("Save")}</SubmitButton>
+          </form>
+          {user.accountType === "owner" && user.role !== "owner" && user.role !== "admin" && (
+            <a href="/owners#start" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand-700 underline underline-offset-2">{t("Finish owner sign-up: verify your phone and add your dorm")}</a>
+          )}
+        </section>
+      )}
 
-      <section className="mt-8 rounded-3xl p-6 ring-1 ring-ink-200">
+
+      <section id="verify" className="mt-8 scroll-mt-8 rounded-3xl p-6 ring-1 ring-ink-200">
         <h2 className="text-xl font-bold">{t("Verify your stay")}</h2>
         <p className="mt-1 text-[15px] text-ink-700">{t("Verified tenants can add their real monthly costs and write an anonymous review. An admin checks that your name, the dorm and your dates match, then deletes the document.")}</p>
         <form action={requestTenantVerification} className="mt-5 grid gap-4 sm:grid-cols-2">

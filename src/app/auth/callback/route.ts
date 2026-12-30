@@ -9,8 +9,15 @@ export async function GET(request: NextRequest) {
   const next = raw.startsWith("/") && !raw.startsWith("//") ? raw : "/account";
   if (code) {
     const sb = await createClient();
-    const { error } = await sb.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(`${origin}${next}`);
+    const { data, error } = await sb.auth.exchangeCodeForSession(code);
+    if (!error) {
+      // First login: ask who this is (student, dorm owner, or someone else) before going on
+      const { data: profile } = await sb.from("profiles").select("account_type").eq("id", data.user.id).maybeSingle();
+      if (profile && "account_type" in profile && !profile.account_type) {
+        return NextResponse.redirect(`${origin}/welcome?next=${encodeURIComponent(next)}`);
+      }
+      return NextResponse.redirect(`${origin}${next}`);
+    }
   }
   return NextResponse.redirect(`${origin}/login?error=1`);
 }
