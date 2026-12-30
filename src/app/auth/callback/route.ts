@@ -13,5 +13,7 @@ export async function GET(request: NextRequest) {
     const { error } = await sb.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(`${origin}${await afterLoginPath(next)}`);
   }
-  return NextResponse.redirect(`${origin}/login?error=1`);
+  // No code: this is an email link. Its sign-in is in the part of the address after "#", which only
+  // the browser can read, and the browser keeps it across this redirect.
+  return NextResponse.redirect(`${origin}/auth/finish?next=${encodeURIComponent(next)}`);
 }

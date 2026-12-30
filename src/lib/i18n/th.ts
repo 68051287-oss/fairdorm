@@ -770,4 +770,6 @@ export const TH: Record<string, string> = {
   "Code from the email": "รหัสจากอีเมล",
   "That code is wrong or expired. Ask for a new link and try again.": "รหัสไม่ถูกต้องหรือหมดอายุ ขอลิงก์ใหม่แล้วลองอีกครั้ง",
   "That sign-in link has expired or was already used. Ask for a new one below.": "ลิงก์เข้าสู่ระบบหมดอายุหรือถูกใช้ไปแล้ว ขอลิงก์ใหม่ได้ด้านล่าง",
+  "Check your inbox. You can open the link on any device.": "เช็คอีเมลของคุณ เปิดลิงก์จากเครื่องไหนก็ได้",
+  "Signing you in…": "กำลังเข้าสู่ระบบ…",
 };
