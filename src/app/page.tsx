@@ -25,7 +25,7 @@ export default async function Home() {
       {/* Hero: a street of rooms, the promise, two ways in */}
       <section className="relative isolate flex min-h-[560px] items-center overflow-hidden bg-brand-900 text-white md:min-h-[640px]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={heroPhoto(2000)} alt="" aria-hidden="true" className="fd-hero-photo absolute inset-0 -z-20 size-full object-cover" />
+        <img src={heroPhoto(2000)} alt="" aria-hidden="true" className="fd-hero-photo absolute inset-0 -z-20 size-full object-cover object-[50%_55%]" />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgb(30_27_75/0.72),rgb(30_27_75/0.9))]" />
         <div className="fd-hero-text mx-auto flex max-w-3xl flex-col items-center gap-6 px-4 pb-28 pt-16 text-center sm:px-6">
           <span className="fd-eyebrow flex items-center gap-3 !text-brand-200"><span className="h-px w-8 bg-brand-200/60" aria-hidden="true" />{t("FairDorm · Lat Krabang")}<span className="h-px w-8 bg-brand-200/60" aria-hidden="true" /></span>

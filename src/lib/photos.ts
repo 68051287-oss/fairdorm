@@ -1,5 +1,5 @@
-// Hero photo: colourful shophouse rooms in Bangkok, by Minseok Kwak on Unsplash (free under the Unsplash License).
-// https://unsplash.com/photos/a-multicolored-building-with-multiple-balconies-oL0kkv2ZSuI
-const HERO = "https://images.unsplash.com/photo-1643758650877-1a93aab0d608";
-export const heroPhoto = (w: number) => `${HERO}?auto=format&fit=crop&w=${w}&q=70`;
-export const HERO_CREDIT = { name: "Minseok Kwak", url: "https://unsplash.com/@te_rua" };
+// Hero photo: Bangkok skyline with apartments and the river at sunset, by billow926 on Unsplash
+// (free under the Unsplash License). https://unsplash.com/photos/N3ZACYkG4-U
+const HERO = "https://images.unsplash.com/photo-1574962865212-c061b2000f32";
+export const heroPhoto = (w: number) => `${HERO}?auto=format&fit=crop&w=${w}&q=72`;
+export const HERO_CREDIT = { name: "billow926", url: "https://unsplash.com/@billow926_" };
